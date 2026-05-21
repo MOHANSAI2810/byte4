@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Byte — Staff Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0B1020;
+      --surface: #111827;
+      --surface2: #1A2036;
+      --surface3: #232A45;
+      --card-bg: #141929;
+      --border: rgba(255, 255, 255, 0.06);
+      --border2: rgba(255, 255, 255, 0.10);
+      --text: #F0F3FF;
+      --text2: #C8CEEA;
+      --muted: #64718F;
+      --muted2: #8B93B0;
+      --accent: #5B6EF5;
+      --accent-l: #7B8FF7;
+      --accent-dim: rgba(91, 110, 245, 0.12);
+      --green: #34D399;
+      --green-dim: rgba(52, 211, 153, 0.12);
+      --gold: #FBBF24;
+      --gold-dim: rgba(251, 191, 36, 0.12);
+      --red: #F87171;
+      --red-dim: rgba(248, 113, 113, 0.12);
+      --sidebar-w: 228px;
+      --topbar-h: 52px;
+      --btmnav-h: 60px;
+      --r-lg: 14px;
+      --r-md: 10px;
+      --r-sm: 7px;
+      --font: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--surface3);
+      border-radius: 99px;
+    }
+
+    /* ── TOPNAV ── */
+    .topnav {
+      height: var(--topbar-h);
+      background: rgba(11, 16, 32, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+    }
+
+    .topnav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topnav-logo {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.4px;
+      color: var(--text);
+    }
+
+    .topnav-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      color: var(--accent-l);
+      background: var(--accent-dim);
+      letter-spacing: 0.02em;
+    }
+
+    .topnav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topnav-user {
+      font-size: 12.5px;
+      color: var(--muted2);
+      font-weight: 500;
+    }
+
+    .topnav-switch {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted2);
+      padding: 5px 12px;
+      border-radius: var(--r-sm);
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      text-decoration: none;
+      transition: color .15s, background .15s;
+    }
+
+    .topnav-switch:hover {
+      color: var(--text);
+      background: var(--surface3);
+    }
+
+    .topnav-logout {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: color .15s;
+      padding: 5px 10px;
+    }
+
+    .topnav-logout:hover {
+      color: var(--text2);
+    }
+
+    /* ── SHELL ── */
+    .shell {
+      display: flex;
+      min-height: 100vh;
+      padding-top: var(--topbar-h);
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: var(--topbar-h);
+      left: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+      transition: transform .26s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 16px 14px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(91, 110, 245, 0.25);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+
+    .brand-school {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 1px;
+      line-height: 1.3;
+    }
+
+    .nav-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .nav-section-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      color: var(--muted);
+      text-transform: uppercase;
+      padding: 12px 8px 5px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: var(--r-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted2);
+      cursor: pointer;
+      border: none;
+      transition: all .15s;
+      user-select: none;
+      text-decoration: none;
+      letter-spacing: -0.1px;
+    }
+
+    .nav-link:hover {
+      background: var(--surface2);
+      color: var(--text2);
+    }
+
+    .nav-link.active {
+      background: var(--accent-dim);
+      color: #97ABFF;
+      font-weight: 600;
+    }
+
+    .nav-link svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .sidebar-user {
+      border-top: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .user-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent-dim);
+      border: 1px solid rgba(91, 110, 245, 0.3);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-l);
+      flex-shrink: 0;
+    }
+
+    .user-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text2);
+      letter-spacing: -0.1px;
+    }
+
+    .user-role {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    /* ── MAIN ── */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+    }
+
+    .page-topbar {
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      position: sticky;
+      top: var(--topbar-h);
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .hamburger {
+      display: none;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--r-sm);
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .topbar-greeting {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+
+    .topbar-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 1px;
+      font-weight: 400;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .yr-pill {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 99px;
+      padding: 4px 12px;
+      font-size: 11.5px;
+      color: var(--muted2);
+      font-weight: 500;
+    }
+
+    .page {
+      padding: 28px 28px 48px;
+      flex: 1;
+    }
+
+    /* ── STAT CARDS ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 22px 22px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color .2s, box-shadow .2s, transform .15s;
+    }
+
+    .stat-card:hover {
+      border-color: var(--border2);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    /* ── CHANGE 1: Clickable stat cards ── */
+    .stat-card.clickable {
+      cursor: pointer;
+    }
+
+    .stat-card.clickable:hover {
+      border-color: rgba(91, 110, 245, 0.35);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(91, 110, 245, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .stat-card.clickable .stat-link-hint {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      color: var(--accent-l);
+      margin-top: 10px;
+      opacity: 0;
+      transition: opacity .15s;
+      font-weight: 500;
+    }
+
+    .stat-card.clickable:hover .stat-link-hint {
+      opacity: 1;
+    }
+
+    .stat-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .stat-icon-wrap {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+    }
+
+    .stat-num {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .stat-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 400;
+    }
+
+    /* ── SEC HEADER ── */
+    .sec-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sec-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── ACTIVITY CARDS ── */
+    .activities {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .act-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 22px;
+      transition: border-color .18s, box-shadow .18s;
+      cursor: default;
+    }
+
+    .act-card:hover {
+      border-color: var(--border2);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
+    }
+
+    /* ── CHANGE 2: Add Skill card ── */
+    .act-card-add {
+      background: transparent;
+      border: 1.5px dashed rgba(91, 110, 245, 0.25);
+      border-radius: var(--r-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color .18s, background .18s, box-shadow .18s;
+      min-height: 160px;
+      text-align: center;
+    }
+
+    .act-card-add:hover {
+      border-color: rgba(91, 110, 245, 0.55);
+      background: rgba(91, 110, 245, 0.05);
+      box-shadow: 0 4px 24px rgba(91, 110, 245, 0.08);
+    }
+
+    .add-icon-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(91, 110, 245, 0.2);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      transition: background .15s, transform .15s;
+    }
+
+    .act-card-add:hover .add-icon-wrap {
+      background: rgba(91, 110, 245, 0.2);
+      transform: scale(1.08);
+    }
+
+    .add-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-l);
+      letter-spacing: -0.1px;
+    }
+
+    .add-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .act-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .act-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .icon-purple {
+      background: rgba(139, 92, 246, 0.12);
+    }
+
+    .icon-emerald {
+      background: rgba(52, 211, 153, 0.12);
+    }
+
+    .icon-rose {
+      background: rgba(251, 113, 133, 0.12);
+    }
+
+    .status-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+
+    .pill-warn {
+      background: var(--gold-dim);
+      color: var(--gold);
+    }
+
+    .pill-ok {
+      background: var(--green-dim);
+      color: var(--green);
+    }
+
+    .pill-crit {
+      background: var(--red-dim);
+      color: var(--red);
+    }
+
+    .act-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .act-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .prog-track {
+      height: 3px;
+      background: var(--surface3);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width .8s ease;
+    }
+
+    .fill-green {
+      background: var(--green);
+    }
+
+    .fill-gold {
+      background: var(--gold);
+    }
+
+    .fill-red {
+      background: var(--red);
+    }
+
+    .comp-label {
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .cl-green {
+      color: var(--green);
+    }
+
+    .cl-gold {
+      color: var(--gold);
+    }
+
+    .cl-red {
+      color: var(--red);
+    }
+
+    /* ── GRADES PANEL ── */
+    .sections-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+    }
+
+    .panel-top {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .panel-top-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      color: var(--text2);
+    }
+
+    .grade-chip {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 99px;
+      padding: 2px 9px;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--muted2);
+    }
+
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 7px 12px;
+      width: 240px;
+      transition: border-color .15s;
+    }
+
+    .search-wrap:focus-within {
+      border-color: rgba(91, 110, 245, 0.4);
+    }
+
+    .search-wrap input {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text2);
+      font-family: var(--font);
+      font-size: 12.5px;
+      width: 100%;
+    }
+
+    .search-wrap input::placeholder {
+      color: var(--muted);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .filter-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted2);
+      font-family: var(--font);
+      transition: all .15s;
+      white-space: nowrap;
+    }
+
+    .filter-btn:hover {
+      background: var(--surface2);
+      color: var(--text2);
+    }
+
+    .filter-btn.active {
+      background: var(--surface3);
+      color: var(--text);
+      border-color: var(--border2);
+      font-weight: 600;
+    }
+
+    .f-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .tbl-wrap {
+      overflow-x: auto;
+    }
+
+    .tbl {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .tbl thead tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tbl thead th {
+      padding: 10px 18px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .tbl tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background .12s;
+      cursor: pointer;
+    }
+
+    .tbl tbody tr:hover {
+      background: var(--surface2);
+    }
+
+    .tbl tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .tbl td {
+      padding: 14px 18px;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    .cell-name {
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: -0.1px;
+      color: var(--text);
+    }
+
+    .cell-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .inline-bar {
+      height: 3px;
+      background: var(--surface3);
+      border-radius: 99px;
+      width: 72px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .inline-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    .empty-row {
+      text-align: center;
+      padding: 32px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .row-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
+    }
+
+    /* ── MODAL ── */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 18px;
+      padding: 0;
+      width: 480px;
+      max-width: calc(100vw - 32px);
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.5);
+      animation: modalIn .2s cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: scale(.95) translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .modal-head {
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .modal-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border2);
+      background: var(--surface2);
+      color: var(--muted2);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: color .15s, background .15s;
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .modal-close:hover {
+      background: var(--surface3);
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .skill-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .skill-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all .15s;
+      background: var(--card-bg);
+    }
+
+    .skill-option:hover {
+      border-color: rgba(91, 110, 245, 0.4);
+      background: var(--surface2);
+    }
+
+    .skill-option.selected {
+      border-color: rgba(91, 110, 245, 0.6);
+      background: rgba(91, 110, 245, 0.08);
+    }
+
+    .skill-option.disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .skill-opt-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .skill-opt-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.1px;
+    }
+
+    .skill-opt-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .skill-already {
+      font-size: 10px;
+      color: var(--accent-l);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* Custom skill add-your-own row */
+    .skill-divider {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 0;
+    }
+
+    .skill-divider-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .skill-divider-label {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .skill-custom-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1.5px dashed rgba(91, 110, 245, 0.25);
+      border-radius: 10px;
+      padding: 12px 14px;
+      transition: border-color .15s, background .15s;
+    }
+
+    .skill-custom-row:focus-within {
+      border-color: rgba(91, 110, 245, 0.55);
+      background: rgba(91, 110, 245, 0.05);
+    }
+
+    .skill-custom-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--accent-dim);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .skill-custom-inputs {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .skill-custom-input {
+      background: none;
+      border: none;
+      outline: none;
+      font-family: var(--font);
+      color: var(--text2);
+      font-size: 13px;
+      font-weight: 600;
+      width: 100%;
+    }
+
+    .skill-custom-input::placeholder {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .skill-custom-desc {
+      background: none;
+      border: none;
+      outline: none;
+      font-family: var(--font);
+      color: var(--muted2);
+      font-size: 11px;
+      width: 100%;
+    }
+
+    .skill-custom-desc::placeholder {
+      color: var(--muted);
+    }
+
+    .skill-custom-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    .emoji-picker-row {
+      grid-column: 1 / -1;
+      display: none;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 4px 0;
+    }
+
+    .emoji-picker-row.visible {
+      display: flex;
+    }
+
+    .emoji-opt {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background .12s, border-color .12s;
+    }
+
+    .emoji-opt:hover {
+      background: var(--surface3);
+      border-color: var(--border2);
+    }
+
+    .emoji-opt.picked {
+      background: var(--accent-dim);
+      border-color: rgba(91, 110, 245, 0.4);
+    }
+
+    .modal-foot {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-cancel {
+      padding: 8px 16px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border2);
+      background: transparent;
+      color: var(--muted2);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .btn-cancel:hover {
+      background: var(--surface2);
+      color: var(--text2);
+    }
+
+    .btn-add {
+      padding: 8px 18px;
+      border-radius: var(--r-sm);
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, opacity .15s;
+      letter-spacing: -0.1px;
+    }
+
+    .btn-add:hover {
+      background: var(--accent-l);
+    }
+
+    .btn-add:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ── BOTTOM NAV ── */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--btmnav-h);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 20;
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    .bnav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 4px;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: var(--r-sm);
+      transition: color .15s;
+      user-select: none;
+    }
+
+    .bnav-item svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .bnav-item.active {
+      color: var(--accent-l);
+    }
+
+    /* ── SKELETON ── */
+    .skeleton {
+      background: linear-gradient(90deg, var(--surface2) 25%, var(--surface3) 50%, var(--surface2) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 8px;
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: 200% 0
+      }
+
+      100% {
+        background-position: -200% 0
+      }
+    }
+
+    .drawer-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .5);
+      z-index: 19;
+      backdrop-filter: blur(2px);
+    }
+
+    .drawer-overlay.open {
+      display: block;
+    }
+
+    .c-gold {
+      color: var(--gold);
+    }
+
+    .c-red {
+      color: var(--red);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:1024px) {
+      :root {
+        --sidebar-w: 56px;
+      }
+
+      .brand-name,
+      .brand-school,
+      .nav-section-label,
+      .nav-link .nav-label,
+      .nav-badge,
+      .user-name,
+      .user-role {
+        display: none;
+      }
+
+      .nav-link {
+        justify-content: center;
+        padding: 9px;
+      }
+
+      .sidebar-brand {
+        justify-content: center;
+        padding: 12px;
+      }
+
+      .sidebar-user {
+        justify-content: center;
+        padding: 12px;
+      }
+
+      .page-topbar {
+        padding: 0 20px;
+      }
+
+      .page {
+        padding: 20px 20px 36px;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .activities {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media(max-width:640px) {
+      .sidebar {
+        transform: translateX(-100%);
+        width: 228px !important;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar .brand-name,
+      .sidebar .brand-school,
+      .sidebar .nav-section-label,
+      .sidebar .nav-link .nav-label,
+      .sidebar .nav-badge,
+      .sidebar .user-name,
+      .sidebar .user-role {
+        display: block !important;
+      }
+
+      .sidebar .nav-link {
+        justify-content: flex-start !important;
+        padding: 9px 10px !important;
+      }
+
+      .sidebar-brand {
+        justify-content: flex-start !important;
+        padding: 16px !important;
+      }
+
+      .sidebar-user {
+        justify-content: flex-start !important;
+        padding: 12px 14px !important;
+      }
+
+      .main {
+        margin-left: 0 !important;
+      }
+
+      .page-topbar {
+        padding: 0 16px;
+      }
+
+      .hamburger {
+        display: flex !important;
+      }
+
+      .yr-pill {
+        display: none;
+      }
+
+      .topbar-greeting {
+        font-size: 14px;
+      }
+
+      .page {
+        padding: 16px 14px calc(var(--btmnav-h) + 20px);
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .stat-card {
+        padding: 16px 16px 14px;
+      }
+
+      .stat-num {
+        font-size: 26px;
+      }
+
+      .activities {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .bottom-nav {
+        display: flex;
+      }
+
+      .search-wrap {
+        width: 100%;
+      }
+
+      .panel-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .panel-top-left {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .tbl thead th:nth-child(3),
+      .tbl thead th:nth-child(4),
+      .tbl td:nth-child(3),
+      .tbl td:nth-child(4) {
+        display: none;
+      }
+
+      .topnav-user {
+        display: none;
+      }
+
+      .skill-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="topnav">
+    <div class="topnav-brand">
+      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#97ABFF" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+      </svg>
+      <span class="topnav-logo">Byte</span>
+      <span class="topnav-badge">Staff</span>
+    </div>
+    <div class="topnav-right">
+      <span class="topnav-user" id="topNavUser">Priya Devi</span>
+      <a href="/admin-dashboard.html" class="topnav-switch">→ Admin view</a>
+      <button class="topnav-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer()"></div>
+
+  <!-- ── ADD SKILL MODAL ── -->
+  <div class="modal-backdrop" id="addSkillModal" onclick="handleModalBackdropClick(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">Add a Skill</div>
+          <div class="modal-sub">Select a skill to track compliance for your students</div>
+        </div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="skill-grid" id="skillGrid">
+          <!-- filled by JS -->
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="btn-add" id="addSkillBtn" disabled onclick="confirmAddSkill()">Add Skill</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🎓</div>
+        <div>
+          <div class="brand-name">Byte</div>
+          <div class="brand-school">Sreenidhi International School</div>
+        </div>
+      </div>
+
+      <div class="nav-list">
+        <div class="nav-section-label">Menu</div>
+        <a href="/staff-dashboard.html" class="nav-link active" data-page="home">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span class="nav-label">Home</span>
+        </a>
+        <a href="/staff-assessments.html" class="nav-link" data-page="assessments">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span class="nav-label">Assessments</span>
+        </a>
+        <a href="/staff-reports.html" class="nav-link" data-page="reports">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span class="nav-label">Reports</span>
+        </a>
+        <a href="/paper-uploads.html" class="nav-link" data-page="paper-uploads">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+          </svg>
+          <span class="nav-label">Paper Uploads</span>
+        </a>
+        <a href="#" class="nav-link" data-page="settings">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="nav-label">Settings</span>
+        </a>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="user-avatar" id="sidebarAvatar">PD</div>
+        <div>
+          <div class="user-name" id="sidebarName">Priya Devi</div>
+          <div class="user-role">Staff</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="page-topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="hamburger" id="hamburger" onclick="toggleDrawer()">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </div>
+          <div>
+            <div class="topbar-greeting" id="pageGreeting">Hi, Priya 👋</div>
+            <div class="topbar-sub">Here's your overview</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="yr-pill">Academic Year 2024–25</div>
+        </div>
+      </header>
+
+      <div class="page">
+
+        <!-- STATS -->
+        <div class="stats" id="statsGrid">
+          <div class="stat-card">
+            <div class="skeleton" style="height:80px"></div>
+          </div>
+          <div class="stat-card">
+            <div class="skeleton" style="height:80px"></div>
+          </div>
+          <div class="stat-card">
+            <div class="skeleton" style="height:80px"></div>
+          </div>
+          <div class="stat-card">
+            <div class="skeleton" style="height:80px"></div>
+          </div>
+        </div>
+
+        <!-- ACTIVITIES -->
+        <div class="sec-header">
+          <div class="sec-title">My Activities</div>
+        </div>
+        <div class="activities" id="activitiesGrid">
+          <div class="act-card">
+            <div class="skeleton" style="height:120px"></div>
+          </div>
+          <div class="act-card">
+            <div class="skeleton" style="height:120px"></div>
+          </div>
+          <div class="act-card">
+            <div class="skeleton" style="height:120px"></div>
+          </div>
+        </div>
+
+        <!-- GRADES TABLE -->
+        <div class="sec-header">
+          <div class="sec-title">My Grades</div>
+        </div>
+        <div class="sections-panel">
+          <div class="panel-top">
+            <div class="panel-top-left">
+              <span class="panel-title">Grades</span>
+              <div class="grade-chip" id="gradeChip">— grades</div>
+            </div>
+            <div class="search-wrap">
+              <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                style="color:var(--muted);flex-shrink:0">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input id="searchInput" placeholder="Search grade…" oninput="renderGradesTable()" />
+            </div>
+          </div>
+          <div class="filter-row">
+            <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">All</button>
+            <button class="filter-btn" data-filter="crit" onclick="setFilter('crit')">
+              <span class="f-dot" style="background:var(--red)"></span>Critical
+            </button>
+            <button class="filter-btn" data-filter="warn" onclick="setFilter('warn')">
+              <span class="f-dot" style="background:var(--gold)"></span>Attention
+            </button>
+            <button class="filter-btn" data-filter="ok" onclick="setFilter('ok')">
+              <span class="f-dot" style="background:var(--green)"></span>On Track
+            </button>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Grade</th>
+                  <th>Sections</th>
+                  <th>Students</th>
+                  <th>Assessments</th>
+                  <th>Avg Compliance</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="gradesBody">
+                <tr>
+                  <td colspan="7" class="empty-row">Loading…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bnav-item active" onclick="window.location='/staff-dashboard.html'">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+      </svg>Home
+    </div>
+    <div class="bnav-item" onclick="window.location='/staff-assessments.html'">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+      </svg>Assessments
+    </div>
+    <div class="bnav-item" onclick="window.location='/staff-reports.html'">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+      </svg>Reports
+    </div>
+    <div class="bnav-item" onclick="window.location='/paper-uploads.html'">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+      <path stroke-linecap="round" stroke-linejoin="round"
+        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+     </svg>Paper Uploads
+    </div>
+    <div class="bnav-item">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>Settings
+    </div>
+  </nav>
+
+  <script>
+    const STATUS_COLOR = { ok: '#34D399', warn: '#FBBF24', crit: '#F87171' };
+    const STATUS_LABEL = { ok: 'On Track', warn: 'Attention', crit: 'Critical' };
+    const STATUS_PILL = { ok: 'pill-ok', warn: 'pill-warn', crit: 'pill-crit' };
+
+    const ACT_META = {
+      Library: { icon: '📚', iconCls: 'icon-purple', bg: 'rgba(139,92,246,0.12)' },
+      Sports: { icon: '⚽', iconCls: 'icon-emerald', bg: 'rgba(52,211,153,0.12)' },
+      Arts: { icon: '🎨', iconCls: 'icon-rose', bg: 'rgba(251,113,133,0.12)' },
+      Music: { icon: '🎵', iconCls: 'icon-purple', bg: 'rgba(139,92,246,0.12)' },
+      Dance: { icon: '💃', iconCls: 'icon-rose', bg: 'rgba(251,113,133,0.12)' },
+      Science: { icon: '🔬', iconCls: 'icon-emerald', bg: 'rgba(52,211,153,0.12)' },
+      Drama: { icon: '🎭', iconCls: 'icon-purple', bg: 'rgba(139,92,246,0.12)' },
+      Coding: { icon: '💻', iconCls: 'icon-emerald', bg: 'rgba(52,211,153,0.12)' },
+    };
+
+    // All skills the system supports
+    const ALL_SKILLS = [
+      { name: 'Music', desc: 'Instrument & vocal training' },
+      { name: 'Dance', desc: 'Choreography & performance' },
+      { name: 'Science', desc: 'Lab & experiment sessions' },
+      { name: 'Drama', desc: 'Theatre & public speaking' },
+      { name: 'Coding', desc: 'Programming fundamentals' },
+    ];
+
+    let allSections = [];
+    let activitiesData = [];
+    let gradesData = [];
+    let currentFilter = 'all';
+    let selectedNewSkill = null;
+
+    function toggleDrawer() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('drawerOverlay').classList.toggle('open');
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+      renderGradesTable();
+    }
+
+    function buildGrades(sections) {
+      const map = {};
+      sections.forEach(s => {
+        const g = s.grade;
+        if (!map[g]) map[g] = { grade: g, sections: [], students: 0, assessments: 0, totalComp: 0 };
+        map[g].sections.push(s);
+        map[g].students += s.students;
+        map[g].assessments += s.assessments;
+        map[g].totalComp += s.compliance;
+      });
+      return Object.values(map)
+        .map(g => ({
+          ...g,
+          sectionCount: g.sections.length,
+          compliance: Math.round(g.totalComp / g.sections.length),
+          status: (() => {
+            const avg = Math.round(g.totalComp / g.sections.length);
+            return avg >= 75 ? 'ok' : avg >= 40 ? 'warn' : 'crit';
+          })()
+        }))
+        .sort((a, b) => parseInt(a.grade.replace(/\D/g, '')) - parseInt(b.grade.replace(/\D/g, '')));
+    }
+
+    /* ─── CHANGE 1: renderStats with clickable Students & Assessments cards ─── */
+    function renderStats(d) {
+      const avg = d.avgCompliance ?? 0;
+      const cc = avg >= 75 ? '' : avg >= 40 ? 'c-gold' : 'c-red';
+
+      document.getElementById('statsGrid').innerHTML = `
+        <!-- STUDENTS — clickable → /staff-students.html -->
+        <div class="stat-card clickable" onclick="window.location.href='/staff-students.html'" role="link" tabindex="0"
+          onkeydown="if(event.key==='Enter')window.location.href='/staff-students.html'">
+          <div class="stat-top-row">
+            <div class="stat-label">My Students</div>
+            <div class="stat-icon-wrap" style="background:rgba(91,110,245,0.10)">👥</div>
+          </div>
+          <div class="stat-num">${d.totalStudents ?? 0}</div>
+          <div class="stat-desc">across all grades</div>
+          <div class="stat-link-hint">
+            <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+            </svg>
+            View all students
+          </div>
+        </div>
+
+        <!-- ASSESSMENTS — clickable → /staff-assessments.html -->
+        <div class="stat-card clickable" onclick="window.location.href='/staff-assessments.html'" role="link" tabindex="0"
+          onkeydown="if(event.key==='Enter')window.location.href='/staff-assessments.html'">
+          <div class="stat-top-row">
+            <div class="stat-label">Assessments</div>
+            <div class="stat-icon-wrap" style="background:rgba(91,110,245,0.10)">📋</div>
+          </div>
+          <div class="stat-num">${d.totalAssessments ?? 0}</div>
+          <div class="stat-desc">recorded so far</div>
+          <div class="stat-link-hint">
+            <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+            </svg>
+            View assessments
+          </div>
+        </div>
+
+        <!-- AVG COMPLIANCE — static -->
+        <div class="stat-card">
+          <div class="stat-top-row">
+            <div class="stat-label">Avg Compliance</div>
+            <div class="stat-icon-wrap" style="background:rgba(251,191,36,0.10)">📊</div>
+          </div>
+          <div class="stat-num ${cc}">${avg}%</div>
+          <div class="stat-desc">${avg >= 75 ? 'great work!' : avg >= 40 ? 'needs improvement' : 'urgent attention'}</div>
+        </div>
+
+        <!-- NEED ATTENTION — static -->
+        <div class="stat-card">
+          <div class="stat-top-row">
+            <div class="stat-label">Need Attention</div>
+            <div class="stat-icon-wrap" style="background:rgba(248,113,113,0.10)">⚠️</div>
+          </div>
+          <div class="stat-num ${(d.criticalSections ?? 0) > 0 ? 'c-red' : ''}">${d.criticalSections ?? 0}</div>
+          <div class="stat-desc">critical grades</div>
+        </div>`;
+    }
+
+    /* ─── CHANGE 2: renderActivities with + Add Skill card ─── */
+    function renderActivities() {
+      const cards = activitiesData.map(a => {
+        const m = ACT_META[a.name] || { icon: '📁', iconCls: 'icon-purple' };
+        const pct = a.compliance ?? 0;
+        const pillCls = pct >= 75 ? 'pill-ok' : pct >= 40 ? 'pill-warn' : 'pill-crit';
+        const pillLbl = pct >= 75 ? 'On Track' : pct >= 40 ? 'Attention' : 'Critical';
+        const fillCls = pct >= 75 ? 'fill-green' : pct >= 40 ? 'fill-gold' : 'fill-red';
+        const compCls = pct >= 75 ? 'cl-green' : pct >= 40 ? 'cl-gold' : 'cl-red';
+        return `<div class="act-card">
+          <div class="act-card-top">
+            <div class="act-icon ${m.iconCls}">${m.icon}</div>
+            <span class="status-pill ${pillCls}">${pillLbl}</span>
+          </div>
+          <div class="act-name">${a.name}</div>
+          <div class="act-meta">${a.sections} section${a.sections !== 1 ? 's' : ''} · ${a.students} students</div>
+          <div class="prog-track"><div class="prog-fill ${fillCls}" style="width:${pct}%"></div></div>
+          <div class="comp-label ${compCls}">${pct}% compliance</div>
+        </div>`;
+      });
+
+      // + Add Skill card always appended at the end
+      const addCard = `
+        <div class="act-card-add" onclick="openAddSkillModal()">
+          <div class="add-icon-wrap">➕</div>
+          <div>
+            <div class="add-label">Add a Skill</div>
+            <div class="add-sub">Track compliance for<br>a new activity</div>
+          </div>
+        </div>`;
+
+      document.getElementById('activitiesGrid').innerHTML = cards.join('') + addCard;
+    }
+
+    function renderGradesTable() {
+      const search = (document.getElementById('searchInput').value || '').toLowerCase();
+      const filtered = gradesData.filter(g => {
+        const matchF = currentFilter === 'all' || g.status === currentFilter;
+        const matchS = g.grade.toLowerCase().includes(search);
+        return matchF && matchS;
+      });
+
+      if (!filtered.length) {
+        document.getElementById('gradesBody').innerHTML = `<tr><td colspan="7" class="empty-row">No grades match your filter.</td></tr>`;
+        return;
+      }
+
+      document.getElementById('gradesBody').innerHTML = filtered.map(g => `
+        <tr onclick="openGrade('${encodeURIComponent(g.grade)}')">
+          <td>
+            <div class="cell-name">${g.grade}</div>
+            <div class="cell-sub">${g.sectionCount} section${g.sectionCount !== 1 ? 's' : ''}</div>
+          </td>
+          <td style="color:var(--muted2)">${g.sectionCount}</td>
+          <td style="color:var(--text2)">${g.students}</td>
+          <td style="color:var(--text2)">${g.assessments}</td>
+          <td>
+            <div style="font-size:13px;font-weight:600;color:${STATUS_COLOR[g.status]}">${g.compliance}%</div>
+            <div class="inline-bar"><div class="inline-fill" style="width:${g.compliance}%;background:${STATUS_COLOR[g.status]}"></div></div>
+          </td>
+          <td><span class="status-pill ${STATUS_PILL[g.status]}">${STATUS_LABEL[g.status]}</span></td>
+          <td>
+            <svg class="row-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </td>
+        </tr>`).join('');
+    }
+
+    function updateGradeChip() {
+      document.getElementById('gradeChip').textContent = `${gradesData.length} grade${gradesData.length !== 1 ? 's' : ''}`;
+    }
+
+    function openGrade(encodedGrade) {
+      window.location = `/staff-grade.html?grade=${encodedGrade}`;
+    }
+
+    /* ─── ADD SKILL MODAL ─── */
+    const EMOJI_LIST = ['🏊', '🎯', '🧘', '🎻', '🖌️', '🧪', '📐', '🎤', '🧩', '🏋️', '🤸', '📸', '🌱', '🎲', '🧠'];
+    let pickedEmoji = '✨';
+
+    function openAddSkillModal() {
+      selectedNewSkill = null;
+      pickedEmoji = '✨';
+      document.getElementById('addSkillBtn').disabled = true;
+
+      const existing = new Set(activitiesData.map(a => a.name));
+      const available = ALL_SKILLS.filter(s => !existing.has(s.name));
+
+      const presetHtml = available.length
+        ? available.map(s => {
+          const m = ACT_META[s.name] || { icon: '📁', bg: 'rgba(91,110,245,0.12)' };
+          return `
+              <div class="skill-option" onclick="selectSkill('${s.name}', this)" data-skill="${s.name}">
+                <div class="skill-opt-icon" style="background:${m.bg}">${m.icon}</div>
+                <div>
+                  <div class="skill-opt-name">${s.name}</div>
+                  <div class="skill-opt-desc">${s.desc}</div>
+                </div>
+              </div>`;
+        }).join('')
+        : `<div style="grid-column:1/-1;padding:16px 0 8px;text-align:center;color:var(--muted);font-size:13px;">
+             All preset skills added! Use the custom option below. 🎉
+           </div>`;
+
+      // Emoji picker options
+      const emojiOpts = EMOJI_LIST.map(e =>
+        `<div class="emoji-opt" onclick="pickEmoji('${e}',this)">${e}</div>`
+      ).join('');
+
+      document.getElementById('skillGrid').innerHTML = `
+        ${presetHtml}
+
+        <!-- divider -->
+        <div class="skill-divider">
+          <div class="skill-divider-line"></div>
+          <div class="skill-divider-label">or add your own</div>
+          <div class="skill-divider-line"></div>
+        </div>
+
+        <!-- emoji picker -->
+        <div class="emoji-picker-row" id="emojiPickerRow">
+          ${emojiOpts}
+        </div>
+
+        <!-- custom input row -->
+        <div class="skill-custom-row" id="customSkillRow">
+          <div class="skill-custom-icon" id="customEmojiPreview" onclick="toggleEmojiPicker()" title="Pick an emoji" style="cursor:pointer">✨</div>
+          <div class="skill-custom-inputs">
+            <input class="skill-custom-input" id="customSkillName"
+              placeholder="Skill name (e.g. Robotics)"
+              oninput="onCustomInput()" maxlength="30"/>
+            <div class="skill-custom-sep"></div>
+            <input class="skill-custom-desc" id="customSkillDesc"
+              placeholder="Short description (optional)" maxlength="50"/>
+          </div>
+        </div>`;
+
+      document.getElementById('addSkillModal').classList.add('open');
+    }
+
+    function toggleEmojiPicker() {
+      document.getElementById('emojiPickerRow').classList.toggle('visible');
+    }
+
+    function pickEmoji(emoji, el) {
+      pickedEmoji = emoji;
+      document.getElementById('customEmojiPreview').textContent = emoji;
+      document.querySelectorAll('.emoji-opt').forEach(o => o.classList.remove('picked'));
+      el.classList.add('picked');
+      document.getElementById('emojiPickerRow').classList.remove('visible');
+      // if custom name is filled, mark as selected
+      onCustomInput();
+    }
+
+    function onCustomInput() {
+      const val = (document.getElementById('customSkillName').value || '').trim();
+      if (val) {
+        // deselect any preset
+        document.querySelectorAll('.skill-option').forEach(o => o.classList.remove('selected'));
+        selectedNewSkill = '__custom__';
+        document.getElementById('addSkillBtn').disabled = false;
+      } else {
+        if (selectedNewSkill === '__custom__') {
+          selectedNewSkill = null;
+          document.getElementById('addSkillBtn').disabled = true;
+        }
+      }
+    }
+
+    function selectSkill(name, el) {
+      document.querySelectorAll('.skill-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedNewSkill = name;
+      // clear custom input
+      const cn = document.getElementById('customSkillName');
+      if (cn) cn.value = '';
+      document.getElementById('addSkillBtn').disabled = false;
+    }
+
+    function closeModal() {
+      document.getElementById('addSkillModal').classList.remove('open');
+      selectedNewSkill = null;
+    }
+
+    function handleModalBackdropClick(e) {
+      if (e.target === document.getElementById('addSkillModal')) closeModal();
+    }
+
+    function confirmAddSkill() {
+      if (!selectedNewSkill) return;
+
+      let skillName, skillIcon, skillBg;
+
+      if (selectedNewSkill === '__custom__') {
+        skillName = (document.getElementById('customSkillName').value || '').trim();
+        if (!skillName) return;
+        skillIcon = pickedEmoji;
+        skillBg = 'rgba(91,110,245,0.12)';
+        // Register in ACT_META so activity card renders correctly
+        ACT_META[skillName] = { icon: skillIcon, iconCls: 'icon-purple', bg: skillBg };
+      } else {
+        skillName = selectedNewSkill;
+      }
+
+      activitiesData.push({ name: skillName, sections: 0, students: 0, compliance: 0 });
+      closeModal();
+      renderActivities();
+      showToast(`"${skillName}" skill added successfully!`);
+    }
+
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.style.cssText = `
+        position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);
+        background:#1e293b;border:1px solid rgba(52,211,153,0.3);color:#34D399;
+        padding:10px 20px;border-radius:99px;font-size:13px;font-weight:600;
+        z-index:200;opacity:0;transition:opacity .2s,transform .2s;white-space:nowrap;
+        box-shadow:0 8px 32px rgba(0,0,0,0.4);letter-spacing:-0.1px;`;
+      t.textContent = '✓ ' + msg;
+      document.body.appendChild(t);
+      requestAnimationFrame(() => { t.style.opacity = '1'; t.style.transform = 'translateX(-50%) translateY(0)'; });
+      setTimeout(() => {
+        t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(8px)';
+        setTimeout(() => t.remove(), 250);
+      }, 2800);
+    }
+
+    /* ─── DATA ─── */
+    function loadDemoData() {
+      allSections = [
+        { name: 'Section A', grade: 'Grade 3', activity: 'Library', students: 28, assessments: 12, compliance: 72, status: 'ok' },
+        { name: 'Section B', grade: 'Grade 3', activity: 'Sports', students: 30, assessments: 10, compliance: 40, status: 'warn' },
+        { name: 'Section C', grade: 'Grade 3', activity: 'Arts', students: 27, assessments: 8, compliance: 33, status: 'crit' },
+        { name: 'Section A', grade: 'Grade 4', activity: 'Library', students: 32, assessments: 18, compliance: 88, status: 'ok' },
+        { name: 'Section B', grade: 'Grade 4', activity: 'Sports', students: 29, assessments: 16, compliance: 76, status: 'ok' },
+        { name: 'Section C', grade: 'Grade 4', activity: 'Arts', students: 31, assessments: 14, compliance: 55, status: 'warn' },
+        { name: 'Section D', grade: 'Grade 4', activity: 'Library', students: 28, assessments: 12, compliance: 48, status: 'warn' },
+        { name: 'Section A', grade: 'Grade 5', activity: 'Sports', students: 33, assessments: 22, compliance: 91, status: 'ok' },
+        { name: 'Section B', grade: 'Grade 5', activity: 'Arts', students: 30, assessments: 20, compliance: 82, status: 'ok' },
+        { name: 'Section C', grade: 'Grade 5', activity: 'Library', students: 28, assessments: 18, compliance: 38, status: 'crit' },
+        { name: 'Section A', grade: 'Grade 6', activity: 'Library', students: 35, assessments: 24, compliance: 86, status: 'ok' },
+        { name: 'Section B', grade: 'Grade 6', activity: 'Sports', students: 33, assessments: 22, compliance: 78, status: 'ok' },
+        { name: 'Section C', grade: 'Grade 6', activity: 'Arts', students: 31, assessments: 20, compliance: 44, status: 'warn' },
+        { name: 'Section A', grade: 'Grade 7', activity: 'Sports', students: 36, assessments: 28, compliance: 92, status: 'ok' },
+        { name: 'Section B', grade: 'Grade 7', activity: 'Library', students: 34, assessments: 26, compliance: 65, status: 'warn' },
+        { name: 'Section C', grade: 'Grade 7', activity: 'Arts', students: 32, assessments: 24, compliance: 28, status: 'crit' },
+        { name: 'Section A', grade: 'Grade 8', activity: 'Arts', students: 38, assessments: 30, compliance: 80, status: 'ok' },
+        { name: 'Section B', grade: 'Grade 8', activity: 'Library', students: 36, assessments: 28, compliance: 55, status: 'warn' },
+        { name: 'Section C', grade: 'Grade 8', activity: 'Sports', students: 34, assessments: 26, compliance: 42, status: 'warn' },
+        { name: 'Section A', grade: 'Grade 9', activity: 'Library', students: 40, assessments: 32, compliance: 95, status: 'ok' },
+        { name: 'Section B', grade: 'Grade 9', activity: 'Sports', students: 38, assessments: 30, compliance: 88, status: 'ok' },
+        { name: 'Section C', grade: 'Grade 9', activity: 'Arts', students: 36, assessments: 28, compliance: 74, status: 'ok' },
+      ];
+
+      const actMap = {};
+      allSections.forEach(s => {
+        if (!actMap[s.activity]) actMap[s.activity] = { name: s.activity, sections: 0, students: 0, totalComp: 0 };
+        actMap[s.activity].sections++;
+        actMap[s.activity].students += s.students;
+        actMap[s.activity].totalComp += s.compliance;
+      });
+      activitiesData = Object.values(actMap).map(a => ({ ...a, compliance: Math.round(a.totalComp / a.sections) }));
+
+      gradesData = buildGrades(allSections);
+
+      const totalStudents = allSections.reduce((s, r) => s + r.students, 0);
+      const totalAssess = allSections.reduce((s, r) => s + r.assessments, 0);
+      const avgComp = Math.round(allSections.reduce((s, r) => s + r.compliance, 0) / allSections.length);
+      const critCount = gradesData.filter(g => g.status === 'crit').length;
+
+      renderStats({ totalStudents, totalAssessments: totalAssess, avgCompliance: avgComp, criticalSections: critCount });
+      renderActivities();
+      renderGradesTable();
+      updateGradeChip();
+    }
+
+    loadDemoData();
+  </script>
+</body>
+
+</html>

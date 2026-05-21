@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>Byte — Section Detail</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet" />
+  <script src="/js/api.js"></script>
+  <script
+    id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "primary": "#070235", "secondary": "#006c4a", "on-secondary": "#ffffff", "secondary-container": "#82f5c1", "on-secondary-container": "#00714e", "surface-variant": "#e5e1e6", "on-surface-variant": "#47464f", "error": "#ba1a1a", "surface-container-high": "#ebe7ec", "surface-bright": "#fcf8fd", "tertiary-container": "#371a00", "tertiary": "#160700", "surface-container-highest": "#e5e1e6", "inverse-primary": "#c4c1fb", "on-tertiary-container": "#ae7f59", "on-surface": "#1c1b1f", "outline": "#787680", "outline-variant": "#c8c5d0", "primary-fixed": "#e3dfff", "on-primary": "#ffffff", "surface-container": "#f1ecf2", "on-error": "#ffffff", "on-primary-fixed-variant": "#444173", "background": "#fcf8fd", "on-secondary": "#ffffff", "on-primary-fixed": "#181445", "surface-container-low": "#f6f2f7", "tertiary-fixed": "#ffdcc2", "on-tertiary": "#ffffff", "secondary-fixed": "#85f8c4", "primary-fixed-dim": "#c4c1fb", "primary-container": "#1e1b4b", "surface": "#fcf8fd", "error-container": "#ffdad6", "tertiary-fixed-dim": "#f1bc91", "on-secondary-container": "#00714e", "on-tertiary-fixed": "#2e1500", "on-primary-container": "#8683ba", "on-tertiary-fixed-variant": "#633e1e", "secondary-container": "#82f5c1", "surface-dim": "#dcd9de", "on-error-container": "#93000a" }, fontFamily: { "title-lg": ["Lexend"], "label-bold": ["Lexend"], "display-md": ["Lexend"], "display-lg": ["Lexend"], "body-sm": ["Lexend"], "body-reg": ["Lexend"] }, fontSize: { "title-lg": ["20px", { lineHeight: "1.4", fontWeight: "600" }], "label-bold": ["12px", { lineHeight: "1", letterSpacing: "0.05em", fontWeight: "600" }], "display-md": ["24px", { lineHeight: "1.2", letterSpacing: "-0.01em", fontWeight: "700" }], "display-lg": ["32px", { lineHeight: "1.2", letterSpacing: "-0.02em", fontWeight: "700" }], "body-sm": ["14px", { lineHeight: "1.5", fontWeight: "400" }], "body-reg": ["16px", { lineHeight: "1.6", fontWeight: "400" }] } } } }</script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24
+    }
+
+    body {
+      background-color: #f8f8f8;
+      font-family: 'Lexend', sans-serif;
+      min-height: 100vh
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeSlideIn 0.3s ease both;
+    }
+
+    .row-fade {
+      animation: fadeSlideIn 0.25s ease both;
+    }
+
+    tr.row-fade:nth-child(1) {
+      animation-delay: 0.03s
+    }
+
+    tr.row-fade:nth-child(2) {
+      animation-delay: 0.06s
+    }
+
+    tr.row-fade:nth-child(3) {
+      animation-delay: 0.09s
+    }
+
+    tr.row-fade:nth-child(4) {
+      animation-delay: 0.12s
+    }
+
+    tr.row-fade:nth-child(5) {
+      animation-delay: 0.15s
+    }
+
+    tr.row-fade:nth-child(6) {
+      animation-delay: 0.18s
+    }
+
+    tr.row-fade:nth-child(7) {
+      animation-delay: 0.21s
+    }
+
+    tr.row-fade:nth-child(8) {
+      animation-delay: 0.24s
+    }
+
+    tr.row-fade:nth-child(n+9) {
+      animation-delay: 0.27s
+    }
+  </style>
+</head>
+
+<body class="font-body-reg text-on-surface bg-background min-h-screen pb-20">
+
+  <div id="nav"></div>
+
+  <main class="max-w-7xl mx-auto px-4 md:px-6 pt-8">
+
+    <!-- Breadcrumb -->
+    <nav class="flex items-center gap-1 mb-6 flex-wrap" id="breadcrumb">
+      <span class="font-label-bold text-label-bold text-on-surface-variant animate-pulse">Loading…</span>
+    </nav>
+
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4 fade-in">
+      <div>
+        <h1 class="font-display-lg text-display-lg text-primary" id="pageTitle">Section Detail</h1>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-1" id="pageSubtitle"></p>
+      </div>
+      <!-- Overall compliance pill -->
+      <div id="overallPill" class="hidden">
+        <div
+          class="inline-flex items-center gap-2 bg-white border border-surface-container rounded-2xl px-4 py-2 shadow-sm">
+          <span class="material-symbols-outlined text-primary text-base">donut_large</span>
+          <span class="font-label-bold text-label-bold text-on-surface-variant">Overall</span>
+          <span id="overallPct" class="font-display-md text-display-md text-primary">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity Compliance Bento Grid -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8" id="activityGrid">
+      <div class="bg-white p-5 rounded-2xl border border-surface-container animate-pulse h-32"></div>
+      <div class="bg-white p-5 rounded-2xl border border-surface-container animate-pulse h-32"></div>
+      <div class="bg-white p-5 rounded-2xl border border-surface-container animate-pulse h-32"></div>
+      <div class="bg-white p-5 rounded-2xl border border-surface-container animate-pulse h-32"></div>
+    </section>
+
+    <!-- Filter Bar -->
+    <div class="flex flex-col sm:flex-row gap-3 mb-4" id="filterBar" style="display:none!important">
+      <!-- revealed after data loads -->
+    </div>
+
+    <!-- Student Table -->
+    <section class="bg-white rounded-2xl border border-surface-container shadow-sm overflow-hidden fade-in">
+      <div class="p-5 border-b border-surface-container flex flex-col sm:flex-row justify-between items-center gap-4">
+        <h2 class="font-title-lg text-title-lg text-primary">Student Performance Roster</h2>
+        <div class="flex gap-3 w-full sm:w-auto items-center">
+          <!-- Filter dropdown -->
+          <div class="relative">
+            <select id="filterSelect"
+              class="appearance-none pl-3 pr-8 py-2 border border-outline-variant rounded-xl text-body-sm focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none bg-white transition-all cursor-pointer">
+              <option value="all">All Students</option>
+              <option value="none">Not Started</option>
+              <option value="low">Low (&lt;50%)</option>
+              <option value="mid">Moderate (50–79%)</option>
+              <option value="high">On Track (≥80%)</option>
+            </select>
+            <span
+              class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-base">expand_more</span>
+          </div>
+          <!-- Search -->
+          <div class="relative flex-1 sm:w-64">
+            <span
+              class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-base">search</span>
+            <input id="searchInput"
+              class="w-full pl-9 pr-4 py-2 border border-outline-variant rounded-xl text-body-sm focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none transition-all"
+              placeholder="Search name or roll…" type="text" />
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left">
+          <thead class="bg-surface-container-low border-b border-surface-container" id="tableHead">
+            <tr>
+              <th class="px-6 py-4 font-label-bold text-label-bold text-on-surface-variant uppercase tracking-wider">
+                Roll</th>
+              <th class="px-6 py-4 font-label-bold text-label-bold text-on-surface-variant uppercase tracking-wider">
+                Student Name</th>
+              <th
+                class="px-6 py-4 font-label-bold text-label-bold text-on-surface-variant uppercase tracking-wider text-center">
+                Loading…</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-surface-container" id="tableBody">
+            <tr>
+              <td colspan="6" class="px-6 py-10 text-center text-on-surface-variant">
+                <span
+                  class="material-symbols-outlined text-4xl text-outline animate-pulse block mb-2">hourglass_top</span>
+                Loading students…
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="p-4 border-t border-surface-container bg-surface-container-low flex justify-between items-center">
+        <span class="text-body-sm text-on-surface-variant" id="paginationInfo">Loading…</span>
+        <span class="text-body-sm text-on-surface-variant" id="targetInfo"></span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav
+    class="fixed bottom-0 left-0 w-full flex justify-around items-center py-2 bg-white/80 backdrop-blur-md md:hidden z-50 border-t border-slate-100 shadow-sm">
+    <a href="/admin-dashboard.html"
+      class="flex flex-col items-center text-slate-400 font-lexend text-[10px] font-bold hover:text-indigo-700 transition-transform active:scale-90">
+      <span class="material-symbols-outlined">dashboard</span><span>Dashboard</span>
+    </a>
+    <div class="flex flex-col items-center text-indigo-900 font-bold text-[10px]">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">group</span><span>Students</span>
+    </div>
+  </nav>
+
+  <script>
+    /* ── constants ───────────────────────────────────────────────── */
+    const ACTIVITY_ICONS = {
+      Library: 'auto_stories',
+      Games: 'sports_esports',
+      Computers: 'computer',
+      Drawing: 'palette'
+    };
+    const AVATAR_COLORS = [
+      'bg-primary-fixed text-on-primary-fixed',
+      'bg-tertiary-fixed text-on-tertiary-fixed',
+      'bg-secondary-fixed text-on-secondary-fixed',
+      'bg-slate-200 text-slate-700'
+    ];
+
+    // complianceClass() and initials() are provided by /js/api.js
+
+    /* ── state ──────────────────────────────────────────────────── */
+    let allStudents = [];
+    let activities = [];
+    let target = 20;
+    let schoolId, gradeId, sectionId;
+
+    /* ── main ───────────────────────────────────────────────────── */
+    (async () => {
+      const user = requireLogin('admin');
+      if (!user) return;
+      document.getElementById('nav').innerHTML = renderNav('admin');
+
+      const params = new URLSearchParams(location.search);
+      schoolId = params.get('schoolId');
+      gradeId = params.get('gradeId');
+      sectionId = params.get('sectionId');
+
+      try {
+        const data = await api('GET', `/schools/${schoolId}/grades/${gradeId}/sections/${sectionId}/students`);
+
+        allStudents = data.students;
+        activities = data.activities;
+        const compliance = data.activityCompliance;
+        target = data.target || 20;
+
+        /* breadcrumb */
+        document.getElementById('breadcrumb').innerHTML = `
+      <a class="font-label-bold text-label-bold text-on-surface-variant hover:text-primary transition-colors" href="/admin-dashboard.html">Dashboard</a>
+      <span class="material-symbols-outlined text-outline" style="font-size:16px">chevron_right</span>
+      <a class="font-label-bold text-label-bold text-on-surface-variant hover:text-primary transition-colors" href="/admin-grade.html?schoolId=${schoolId}&gradeId=${gradeId}">Grade ${gradeId}</a>
+      <span class="material-symbols-outlined text-outline" style="font-size:16px">chevron_right</span>
+      <span class="font-label-bold text-label-bold text-primary">Section ${sectionId}</span>`;
+
+        document.getElementById('pageTitle').textContent = `Section ${sectionId} Detail`;
+        document.getElementById('pageSubtitle').textContent = `Total Strength: ${allStudents.length} Students`;
+
+        /* overall compliance pill */
+        const allPct = activities.length
+          ? Math.round(activities.reduce((s, a) => s + (compliance[a.name] || 0), 0) / activities.length)
+          : 0;
+        const op = document.getElementById('overallPill');
+        op.classList.remove('hidden');
+        const cls = complianceClass(allPct);
+        document.getElementById('overallPct').textContent = `${allPct}%`;
+        document.getElementById('overallPct').className = `font-display-md text-display-md ${allPct >= 80 ? 'text-secondary' : allPct >= 50 ? 'text-amber-600' : 'text-error'}`;
+
+        /* activity compliance cards */
+        document.getElementById('activityGrid').innerHTML = activities.map((act, idx) => {
+          const pct = compliance[act.name] || 0;
+          const cls = complianceClass(pct);
+          const icon = ACTIVITY_ICONS[act.name] || 'star';
+          const delay = `animation-delay:${idx * 0.08}s`;
+          return `
+        <div class="bg-white p-5 rounded-2xl border border-surface-container shadow-sm flex flex-col gap-3 fade-in" style="${delay}">
+          <div class="flex justify-between items-start">
+            <div class="p-2 bg-indigo-50 rounded-lg">
+              <span class="material-symbols-outlined text-primary">${icon}</span>
+            </div>
+            <span class="font-label-bold text-label-bold px-2 py-1 rounded-full ${cls.badge}">${cls.label}</span>
+          </div>
+          <div>
+            <p class="font-label-bold text-label-bold text-on-surface-variant mb-1">${act.name.toUpperCase()}</p>
+            <h3 class="font-display-md text-display-md text-primary">${pct}%</h3>
+          </div>
+          <div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+            <div class="${cls.bar} h-full rounded-full transition-all duration-700" style="width:${Math.min(pct, 100)}%"></div>
+          </div>
+        </div>`;
+        }).join('');
+
+        /* table header */
+        document.getElementById('tableHead').innerHTML = `<tr>
+      <th class="px-6 py-4 font-label-bold text-label-bold text-on-surface-variant uppercase tracking-wider w-20">Roll</th>
+      <th class="px-6 py-4 font-label-bold text-label-bold text-on-surface-variant uppercase tracking-wider">Student Name</th>
+      ${activities.map(a => `
+        <th class="px-6 py-4 font-label-bold text-label-bold text-on-surface-variant uppercase tracking-wider text-center">
+          <div class="flex flex-col items-center gap-1">
+            <span class="material-symbols-outlined text-outline" style="font-size:16px">${ACTIVITY_ICONS[a.name] || 'star'}</span>
+            <span>${a.name.slice(0, 3)}</span>
+          </div>
+        </th>`).join('')}
+      <th class="px-6 py-4 font-label-bold text-label-bold text-on-surface-variant uppercase tracking-wider text-center">Total</th>
+      <th class="px-6 py-4 font-label-bold text-label-bold text-on-surface-variant uppercase tracking-wider text-center">Progress</th>
+      <th class="px-6 py-4 w-10"></th>
+    </tr>`;
+
+        renderTable(allStudents);
+
+        /* search */
+        document.getElementById('searchInput').addEventListener('input', applyFilters);
+        document.getElementById('filterSelect').addEventListener('change', applyFilters);
+
+      } catch (err) {
+        console.error(err);
+        document.getElementById('tableBody').innerHTML = `
+      <tr><td colspan="10" class="px-6 py-12 text-center">
+        <span class="material-symbols-outlined text-4xl text-error block mb-2">error</span>
+        <span class="text-on-surface-variant font-body-sm">Failed to load section data</span>
+      </td></tr>`;
+      }
+    })();
+
+    /* ── filter / search ────────────────────────────────────────── */
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const fil = document.getElementById('filterSelect').value;
+
+      let filtered = allStudents.filter(s =>
+        s.name.toLowerCase().includes(q) || s.roll_number.toLowerCase().includes(q)
+      );
+
+      if (fil !== 'all') {
+        filtered = filtered.filter(s => {
+          const pct = totalPct(s);
+          if (fil === 'none') return pct === 0;
+          if (fil === 'low') return pct > 0 && pct < 50;
+          if (fil === 'mid') return pct >= 50 && pct < 80;
+          if (fil === 'high') return pct >= 80;
+          return true;
+        });
+      }
+      renderTable(filtered);
+    }
+
+    function totalPct(st) {
+      return Math.round((st.total / (activities.length * target)) * 100);
+    }
+
+    /* ── render table ───────────────────────────────────────────── */
+    function renderTable(students) {
+      document.getElementById('paginationInfo').textContent =
+        `Showing ${students.length} of ${allStudents.length} students`;
+      document.getElementById('targetInfo').textContent =
+        `Target: ${target} assessments / activity`;
+
+      if (!students.length) {
+        document.getElementById('tableBody').innerHTML = `
+      <tr><td colspan="10" class="px-6 py-12 text-center">
+        <span class="material-symbols-outlined text-4xl text-outline block mb-2">person_search</span>
+        <span class="text-on-surface-variant font-body-sm">No students match your search</span>
+      </td></tr>`;
+        return;
+      }
+
+      document.getElementById('tableBody').innerHTML = students.map((st, i) => {
+        const avatarCls = AVATAR_COLORS[i % AVATAR_COLORS.length];
+        const pct = totalPct(st);
+        const totCls = complianceClass(pct);
+
+        const actCells = activities.map(act => {
+          const n = (st.actCounts && st.actCounts[act.name]) || 0;
+          const p = Math.round(n / target * 100);
+          const col = n === 0
+            ? 'text-error'
+            : p < 50
+              ? 'text-amber-600'
+              : 'text-secondary';
+          return `<td class="px-6 py-4 text-center">
+        <span class="font-bold ${col}">${n}</span>
+        <div class="w-8 h-1 rounded-full bg-surface-container mx-auto mt-1 overflow-hidden">
+          <div class="${n === 0 ? 'bg-error' : p < 50 ? 'bg-amber-400' : 'bg-secondary'} h-full rounded-full" style="width:${Math.min(p, 100)}%"></div>
+        </div>
+      </td>`;
+        }).join('');
+
+        return `
+      <tr class="hover:bg-surface-container-low transition-colors cursor-pointer group row-fade"
+          onclick="window.location.href='/student-detail.html?studentId=${st.id}&schoolId=${schoolId}&gradeId=${gradeId}&sectionId=${sectionId}'">
+        <td class="px-6 py-4 font-label-bold text-primary">${st.roll_number}</td>
+        <td class="px-6 py-4">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 ${avatarCls}">${initials(st.name)}</div>
+            <span class="font-body-reg font-medium text-primary">${st.name}</span>
+          </div>
+        </td>
+        ${actCells}
+        <td class="px-6 py-4 text-center">
+          <span class="inline-block px-3 py-1 rounded-full font-label-bold ${totCls.badge}">${st.total}</span>
+        </td>
+        <td class="px-6 py-4">
+          <div class="flex items-center gap-2 min-w-[80px]">
+            <div class="flex-1 h-1.5 bg-surface-container rounded-full overflow-hidden">
+              <div class="${totCls.bar} h-full rounded-full transition-all duration-500" style="width:${Math.min(pct, 100)}%"></div>
+            </div>
+            <span class="font-label-bold text-label-bold text-on-surface-variant w-8 text-right">${pct}%</span>
+          </div>
+        </td>
+        <td class="px-6 py-4 text-right">
+          <span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">chevron_right</span>
+        </td>
+      </tr>`;
+      }).join('');
+    }
+
+
+  </script>
+</body>
+
+</html>

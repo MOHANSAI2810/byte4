@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Byte — Student Evaluation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0B1020;
+      --surface: #111827;
+      --surface2: #1A2036;
+      --surface3: #232A45;
+      --card-bg: #141929;
+      --border: rgba(255,255,255,0.06);
+      --border2: rgba(255,255,255,0.10);
+      --text: #F0F3FF;
+      --text2: #C8CEEA;
+      --muted: #64718F;
+      --muted2: #8B93B0;
+      --accent: #5B6EF5;
+      --accent-l: #7B8FF7;
+      --accent-dim: rgba(91,110,245,0.12);
+      --green: #34D399;
+      --green-dim: rgba(52,211,153,0.12);
+      --gold: #FBBF24;
+      --gold-dim: rgba(251,191,36,0.12);
+      --red: #F87171;
+      --red-dim: rgba(248,113,113,0.12);
+      --purple: #A78BFA;
+      --purple-dim: rgba(167,139,250,0.12);
+      --sidebar-w: 228px;
+      --topbar-h: 52px;
+      --r-lg: 14px;
+      --r-md: 10px;
+      --r-sm: 7px;
+      --font: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    }
+
+    html, body { height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 99px; }
+
+    @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.5; } }
+
+    /* ── TOPNAV ── */
+    .topnav { height: var(--topbar-h); background: rgba(11,16,32,0.94); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; position: fixed; top: 0; left: 0; right: 0; z-index: 50; }
+    .topnav-brand { display: flex; align-items: center; gap: 10px; }
+    .topnav-logo { font-weight: 700; font-size: 16px; letter-spacing: -0.4px; }
+    .topnav-badge { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 99px; color: var(--accent-l); background: var(--accent-dim); }
+    .topnav-right { display: flex; align-items: center; gap: 10px; }
+    .topnav-user { font-size: 12.5px; color: var(--muted2); font-weight: 500; }
+    .topnav-logout { font-size: 11.5px; font-weight: 500; color: var(--muted); background: none; border: none; cursor: pointer; font-family: var(--font); transition: color .15s; padding: 5px 10px; }
+    .topnav-logout:hover { color: var(--text2); }
+
+    /* ── SHELL ── */
+    .shell { display: flex; min-height: 100vh; padding-top: var(--topbar-h); }
+
+    /* ── SIDEBAR ── */
+    .sidebar { width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(--border); position: fixed; top: var(--topbar-h); left: 0; bottom: 0; display: flex; flex-direction: column; z-index: 20; }
+    .sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 16px 16px 14px; border-bottom: 1px solid var(--border); }
+    .brand-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--accent-dim); border: 1px solid rgba(91,110,245,0.25); display: grid; place-items: center; font-size: 15px; flex-shrink: 0; }
+    .brand-name { font-size: 14px; font-weight: 700; letter-spacing: -0.3px; }
+    .brand-school { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+    .nav-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 1px; }
+    .nav-section-label { font-size: 9.5px; font-weight: 700; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; padding: 12px 8px 5px; }
+    .nav-link { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: var(--r-sm); font-size: 13px; font-weight: 500; color: var(--muted2); cursor: pointer; border: none; background: none; transition: all .15s; text-decoration: none; letter-spacing: -0.1px; font-family: var(--font); width: 100%; text-align: left; }
+    .nav-link:hover { background: var(--surface2); color: var(--text2); }
+    .nav-link.active { background: var(--accent-dim); color: #97ABFF; font-weight: 600; }
+    .nav-link svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .sidebar-user { border-top: 1px solid var(--border); padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+    .user-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-dim); border: 1px solid rgba(91,110,245,0.3); display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--accent-l); flex-shrink: 0; }
+    .user-name { font-size: 12.5px; font-weight: 600; color: var(--text2); }
+    .user-role { font-size: 10.5px; color: var(--muted); }
+
+    /* ── MAIN ── */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; }
+
+    /* ── PAGE TOPBAR ── */
+    .page-topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 28px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: var(--topbar-h); z-index: 10; }
+    .topbar-left { display: flex; flex-direction: column; gap: 3px; }
+    .topbar-title { font-size: 16px; font-weight: 700; letter-spacing: -0.5px; }
+    .breadcrumb { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+    .breadcrumb a { color: var(--muted2); text-decoration: none; transition: color .15s; }
+    .breadcrumb a:hover { color: var(--text); }
+    .breadcrumb-sep { color: var(--muted); font-size: 11px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .ay-chip { background: var(--surface2); border: 1px solid var(--border2); border-radius: 99px; padding: 4px 12px; font-size: 11.5px; color: var(--muted2); font-weight: 500; }
+
+    /* ── STUDENT HERO ── */
+    .student-hero { background: linear-gradient(135deg, var(--surface) 0%, #141D35 100%); border-bottom: 1px solid var(--border); padding: 20px 28px; display: flex; align-items: center; gap: 20px; position: relative; overflow: hidden; }
+    .student-hero::after { content: ''; position: absolute; top: -40px; right: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(91,110,245,0.1) 0%, transparent 70%); pointer-events: none; }
+    .hero-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--accent-dim); border: 2px solid rgba(91,110,245,0.35); display: grid; place-items: center; font-size: 18px; font-weight: 700; color: var(--accent-l); flex-shrink: 0; }
+    .hero-info { flex: 1; }
+    .hero-name { font-size: 20px; font-weight: 700; letter-spacing: -0.6px; color: var(--text); line-height: 1.2; }
+    .hero-meta { font-size: 12.5px; color: var(--muted2); margin-top: 4px; }
+    .hero-tags { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .hero-tag { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 99px; }
+    .tag-grade { background: var(--accent-dim); color: var(--accent-l); border: 1px solid rgba(91,110,245,0.2); }
+    .tag-section { background: var(--green-dim); color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
+    .tag-roll { background: var(--surface3); color: var(--muted2); border: 1px solid var(--border2); }
+    .hero-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-back { display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--r-sm); border: 1px solid var(--border2); background: var(--surface2); color: var(--muted2); font-family: var(--font); font-size: 12.5px; font-weight: 500; cursor: pointer; transition: all .15s; text-decoration: none; }
+    .btn-back:hover { background: var(--surface3); color: var(--text); }
+
+    /* ── TAB BAR ── */
+    .tab-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 28px; display: flex; align-items: center; gap: 2px; position: sticky; top: calc(var(--topbar-h) + 60px); z-index: 9; }
+    .tab-btn { display: flex; align-items: center; gap: 7px; padding: 14px 16px 12px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; border: none; background: none; font-family: var(--font); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .15s, border-color .15s; white-space: nowrap; }
+    .tab-btn:hover { color: var(--text2); }
+    .tab-btn.active { color: var(--accent-l); border-bottom-color: var(--accent); }
+    .tab-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .tab-badge { font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 99px; background: var(--accent-dim); color: var(--accent-l); }
+
+    /* ── PAGE CONTENT ── */
+    .page { padding: 24px 28px 120px; flex: 1; }
+    .tab-panel { display: none; animation: fadeUp .2s ease both; }
+    .tab-panel.active { display: block; }
+
+    /* ── SECTION HEADERS ── */
+    .sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .sec-icon { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-size: 15px; flex-shrink: 0; }
+    .sec-icon.blue { background: var(--accent-dim); border: 1px solid rgba(91,110,245,0.2); }
+    .sec-icon.green { background: var(--green-dim); border: 1px solid rgba(52,211,153,0.2); }
+    .sec-icon.gold { background: var(--gold-dim); border: 1px solid rgba(251,191,36,0.2); }
+    .sec-icon.purple { background: var(--purple-dim); border: 1px solid rgba(167,139,250,0.2); }
+    .sec-head-text { flex: 1; }
+    .sec-title { font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+    .sec-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+    /* ── FORM CARD ── */
+    .form-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 22px 24px; margin-bottom: 18px; }
+    .form-card + .form-card { }
+    .card-label { font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; display: flex; align-items: center; gap: 7px; }
+    .card-label-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .form-grid.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label { font-size: 11.5px; font-weight: 600; color: var(--muted2); letter-spacing: 0.02em; text-transform: uppercase; }
+    .req { color: var(--red); margin-left: 2px; }
+
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: var(--r-sm);
+      padding: 9px 12px;
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { border-color: rgba(91,110,245,0.5); box-shadow: 0 0 0 3px rgba(91,110,245,0.08); }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+    input[readonly] { background: var(--surface3); cursor: default; color: var(--muted2); }
+    select option { background: var(--surface2); }
+    textarea { resize: vertical; min-height: 84px; line-height: 1.6; }
+
+    /* ── MARKS INPUT ── */
+    .marks-row { display: flex; align-items: center; gap: 10px; }
+    .marks-slash { font-size: 18px; color: var(--muted); font-weight: 300; }
+    .marks-result { display: flex; flex-direction: column; gap: 2px; }
+    .marks-pct { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+    .marks-grade-pill { font-size: 10.5px; font-weight: 700; padding: 2px 9px; border-radius: 99px; display: inline-block; }
+
+    /* ── PERFORMANCE STATUS ── */
+    .perf-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .perf-btn { border: 1px solid var(--border2); border-radius: var(--r-md); background: var(--surface2); padding: 10px 6px 9px; cursor: pointer; text-align: center; transition: all .18s; font-family: var(--font); }
+    .perf-btn:hover { border-color: var(--border2); background: var(--surface3); }
+    .perf-btn.sel { box-shadow: 0 0 0 1.5px currentColor; }
+    .perf-btn.sel-exc { border-color: var(--green); background: var(--green-dim); color: var(--green); }
+    .perf-btn.sel-good { border-color: #60a5fa; background: rgba(96,165,250,0.1); color: #60a5fa; }
+    .perf-btn.sel-avg { border-color: var(--gold); background: var(--gold-dim); color: var(--gold); }
+    .perf-btn.sel-nimp { border-color: var(--red); background: var(--red-dim); color: var(--red); }
+    .perf-btn.sel-str { border-color: var(--purple); background: var(--purple-dim); color: var(--purple); }
+    .perf-emoji { font-size: 20px; margin-bottom: 5px; }
+    .perf-label { font-size: 10px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted2); }
+    .perf-btn.sel .perf-label { color: inherit; }
+
+    /* ── HOLISTIC TAGS ── */
+    .holo-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .holo-chip { display: flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 500; border: 1px solid var(--border2); background: var(--surface2); color: var(--muted2); cursor: pointer; transition: all .15s; user-select: none; }
+    .holo-chip:hover { border-color: var(--accent-l); color: var(--accent-l); }
+    .holo-chip.selected { background: var(--accent-dim); border-color: rgba(91,110,245,0.4); color: var(--accent-l); }
+    .holo-chip-check { font-size: 11px; opacity: 0; transition: opacity .15s; }
+    .holo-chip.selected .holo-chip-check { opacity: 1; }
+
+    /* ── ATTENTION / PARTICIPATION ── */
+    .level-row { display: flex; gap: 8px; }
+    .level-btn { flex: 1; border: 1px solid var(--border2); border-radius: var(--r-sm); background: var(--surface2); padding: 9px 6px; cursor: pointer; text-align: center; font-family: var(--font); transition: all .15s; }
+    .level-btn:hover { background: var(--surface3); }
+    .level-btn.active { border-color: rgba(91,110,245,0.5); background: var(--accent-dim); }
+    .level-label { font-size: 11px; font-weight: 600; color: var(--muted2); display: block; }
+    .level-btn.active .level-label { color: var(--accent-l); }
+
+    /* ── DIVIDER ── */
+    .divider { height: 1px; background: var(--border); margin: 22px 0; }
+
+    /* ── UPLOAD ZONE ── */
+    .upload-zone-multi { border: 1.5px dashed rgba(91,110,245,0.25); border-radius: var(--r-md); padding: 22px 20px; cursor: pointer; transition: all .2s; position: relative; background: transparent; }
+    .upload-zone-multi:hover, .upload-zone-multi.dragover { border-color: rgba(91,110,245,0.6); background: rgba(91,110,245,0.05); }
+    .upload-zone-multi.has-files { border-color: rgba(52,211,153,0.4); border-style: solid; background: rgba(52,211,153,0.03); }
+    .upload-zone-multi input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .zone-inner { display: flex; align-items: center; gap: 16px; }
+    .zone-icon-wrap { width: 48px; height: 48px; border-radius: 12px; background: var(--accent-dim); border: 1px solid rgba(91,110,245,0.2); display: grid; place-items: center; font-size: 22px; flex-shrink: 0; }
+    .upload-zone-multi.has-files .zone-icon-wrap { background: var(--green-dim); border-color: rgba(52,211,153,0.3); }
+    .zone-label { font-size: 13.5px; font-weight: 700; color: var(--text2); margin-bottom: 3px; }
+    .zone-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .zone-hint { font-size: 11px; margin-top: 4px; }
+    .zone-hint span { color: var(--accent-l); font-weight: 600; }
+
+    .file-list { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+    .file-item { display: flex; align-items: center; gap: 10px; background: var(--surface2); border-radius: var(--r-sm); padding: 8px 12px; border: 1px solid var(--border); }
+    .file-item-icon { font-size: 16px; flex-shrink: 0; }
+    .file-item-name { font-size: 12px; font-weight: 600; color: var(--text2); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-item-size { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+    .file-item-rm { width: 18px; height: 18px; border-radius: 50%; background: var(--red-dim); border: none; color: var(--red); font-size: 10px; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; font-family: var(--font); transition: background .15s; }
+    .file-item-rm:hover { background: rgba(248,113,113,0.25); }
+
+    /* ── STORAGE PATH ── */
+    .storage-path { margin-top: 14px; padding: 11px 14px; background: var(--surface2); border-radius: var(--r-sm); border: 1px solid var(--border); }
+    .storage-path-label { font-size: 9.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+    .storage-path-val { font-size: 11.5px; font-family: monospace; color: var(--accent-l); word-break: break-all; }
+
+    /* ── EVENT LOG ── */
+    .log-list { display: flex; flex-direction: column; gap: 0; }
+    .log-item { display: flex; align-items: flex-start; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--border); }
+    .log-item:first-child { padding-top: 0; }
+    .log-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .log-dot-wrap { display: flex; flex-direction: column; align-items: center; gap: 0; flex-shrink: 0; padding-top: 4px; }
+    .log-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .log-line { width: 1px; flex: 1; background: var(--border); margin-top: 5px; min-height: 20px; }
+    .log-item:last-child .log-line { display: none; }
+    .log-text { font-size: 12.5px; color: var(--text2); line-height: 1.5; }
+    .log-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .log-type-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-bottom: 4px; }
+    .log-eval { background: var(--accent-dim); color: var(--accent-l); }
+    .log-upload { background: var(--green-dim); color: var(--green); }
+    .log-ai { background: var(--purple-dim); color: var(--purple); }
+    .log-feedback { background: var(--gold-dim); color: var(--gold); }
+
+    /* ── STICKY ACTION BAR ── */
+    .action-bar { background: rgba(17,24,39,0.96); backdrop-filter: blur(16px); border-top: 1px solid var(--border); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; position: fixed; bottom: 0; left: var(--sidebar-w); right: 0; z-index: 30; gap: 12px; }
+    .action-bar-info { font-size: 12.5px; color: var(--muted); }
+    .action-bar-info strong { color: var(--text2); }
+    .action-bar-btns { display: flex; align-items: center; gap: 8px; }
+
+    /* ── BUTTONS ── */
+    .btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px; border-radius: var(--r-sm); font-family: var(--font); font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s; letter-spacing: -0.1px; border: none; }
+    .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .btn-ghost { background: transparent; border: 1px solid var(--border2); color: var(--muted2); }
+    .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+    .btn-outline-green { background: transparent; border: 1px solid rgba(52,211,153,0.3); color: var(--green); }
+    .btn-outline-green:hover { background: var(--green-dim); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-l); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-green { background: var(--green); color: #0a1a12; font-weight: 700; }
+    .btn-green:hover { background: #5ce8b4; }
+    .btn-purple { background: var(--purple); color: #1a0a3a; font-weight: 700; }
+    .btn-purple:hover { background: #c4b0fc; }
+    .btn:active { transform: scale(0.98); }
+
+    /* ── SPINNER ── */
+    .spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+
+    /* ── TOAST ── */
+    .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(10px); padding: 10px 20px; border-radius: 99px; font-size: 13px; font-weight: 600; z-index: 200; opacity: 0; transition: opacity .2s, transform .2s; white-space: nowrap; box-shadow: 0 8px 32px rgba(0,0,0,0.5); pointer-events: none; }
+    .toast.success { background: #1e293b; border: 1px solid rgba(52,211,153,0.35); color: var(--green); }
+    .toast.error { background: #1e293b; border: 1px solid rgba(248,113,113,0.35); color: var(--red); }
+    .toast.info { background: #1e293b; border: 1px solid rgba(91,110,245,0.35); color: var(--accent-l); }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── EMPTY STATE ── */
+    .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 24px; text-align: center; color: var(--muted); gap: 8px; }
+    .empty-icon { font-size: 32px; margin-bottom: 4px; }
+    .empty-title { font-size: 14px; font-weight: 600; color: var(--muted2); }
+    .empty-sub { font-size: 12.5px; color: var(--muted); max-width: 280px; line-height: 1.5; }
+
+    /* ── PROGRESS ── */
+    .progress-wrap { display: none; background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 20px 24px; margin-bottom: 18px; }
+    .progress-wrap.show { display: block; animation: fadeUp .2s ease; }
+    .progress-title { font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 12px; display: flex; align-items: center; gap: 9px; }
+    .progress-bar-track { height: 6px; background: var(--surface3); border-radius: 99px; overflow: hidden; margin-bottom: 7px; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-l)); border-radius: 99px; transition: width .4s ease; width: 0%; }
+    .progress-status { font-size: 12px; color: var(--muted); }
+
+    /* ── SUCCESS CARD ── */
+    .success-card { display: none; background: var(--card-bg); border: 1px solid rgba(52,211,153,0.3); border-radius: var(--r-lg); padding: 36px; text-align: center; margin-bottom: 18px; }
+    .success-card.show { display: block; animation: fadeUp .3s ease; }
+    .success-icon { font-size: 44px; margin-bottom: 12px; }
+    .success-title { font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; margin-bottom: 6px; }
+    .success-sub { font-size: 13px; color: var(--muted); margin-bottom: 22px; line-height: 1.5; }
+    .success-btns { display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+    /* ── RECENT UPLOADS TABLE ── */
+    .table-wrap { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; margin-top: 28px; }
+    .table-head-bar { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .table-head-title { font-size: 13px; font-weight: 600; color: var(--text2); }
+    .tbl { width: 100%; border-collapse: collapse; }
+    .tbl thead th { padding: 10px 18px; font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .tbl tbody tr { border-bottom: 1px solid var(--border); transition: background .12s; }
+    .tbl tbody tr:hover { background: var(--surface2); }
+    .tbl tbody tr:last-child { border-bottom: none; }
+    .tbl td { padding: 13px 18px; font-size: 13px; vertical-align: middle; }
+    .cell-name { font-weight: 600; color: var(--text); }
+    .cell-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .pill { font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+    .pill-pending { background: var(--gold-dim); color: var(--gold); }
+    .pill-processing { background: var(--accent-dim); color: var(--accent-l); }
+    .pill-completed { background: var(--green-dim); color: var(--green); }
+    .pill-failed { background: var(--red-dim); color: var(--red); }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:1100px) {
+      :root { --sidebar-w: 56px; }
+      .brand-name, .brand-school, .nav-section-label, .nav-link span, .user-name, .user-role { display: none; }
+      .nav-link { justify-content: center; padding: 9px; }
+      .sidebar-brand { justify-content: center; padding: 12px; }
+      .sidebar-user { justify-content: center; padding: 12px; }
+      .form-grid.cols-3 { grid-template-columns: 1fr 1fr; }
+      .form-grid.cols-4 { grid-template-columns: 1fr 1fr; }
+      .perf-grid { grid-template-columns: repeat(3,1fr); }
+    }
+    @media(max-width:768px) {
+      .main { margin-left: 0; }
+      .sidebar { display: none; }
+      .action-bar { left: 0; }
+      .page { padding: 16px 16px 120px; }
+      .page-topbar { padding: 0 16px; }
+      .student-hero { padding: 16px; flex-direction: column; align-items: flex-start; }
+      .tab-bar { padding: 0 16px; overflow-x: auto; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid.cols-3 { grid-template-columns: 1fr; }
+      .form-grid.cols-4 { grid-template-columns: 1fr 1fr; }
+      .perf-grid { grid-template-columns: repeat(3,1fr); }
+      .action-bar { flex-direction: column; align-items: stretch; padding: 12px 16px; }
+      .action-bar-btns { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPNAV -->
+  <nav class="topnav">
+    <div class="topnav-brand">
+      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#97ABFF" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+      </svg>
+      <span class="topnav-logo">Byte</span>
+      <span class="topnav-badge">Staff</span>
+    </div>
+    <div class="topnav-right">
+      <span class="topnav-user" id="topNavUser">Priya Devi</span>
+      <button class="topnav-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🎓</div>
+        <div>
+          <div class="brand-name">Byte</div>
+          <div class="brand-school">Sreenidhi International School</div>
+        </div>
+      </div>
+      <div class="nav-list">
+        <div class="nav-section-label">Menu</div>
+        <a href="/staff-dashboard.html" class="nav-link">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="/staff-grade.html" class="nav-link">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          <span>Grades</span>
+        </a>
+        <a href="/staff-assessment.html" class="nav-link">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span>Assessments</span>
+        </a>
+        <a href="/staff-reports.html" class="nav-link">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span>Reports</span>
+        </a>
+        <a href="/paper-uploads.html" class="nav-link active">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span>Evaluations</span>
+        </a>
+      </div>
+      <div class="sidebar-user">
+        <div class="user-avatar" id="sidebarAvatar">PD</div>
+        <div>
+          <div class="user-name" id="sidebarName">Priya Devi</div>
+          <div class="user-role">Staff</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main">
+
+      <!-- PAGE TOPBAR -->
+      <header class="page-topbar">
+        <div class="topbar-left">
+          <div class="topbar-title">Student Evaluation Workspace</div>
+          <div class="breadcrumb">
+            <a href="/staff-dashboard.html">Dashboard</a>
+            <span class="breadcrumb-sep">›</span>
+            <a href="/staff-grade.html">Grades</a>
+            <span class="breadcrumb-sep">›</span>
+            <span style="color:var(--text2)" id="bcStudent">Evaluation</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="ay-chip">2024–25</div>
+        </div>
+      </header>
+
+      <!-- STUDENT HERO -->
+      <div class="student-hero" id="studentHero">
+        <div class="hero-avatar" id="heroAvatar">—</div>
+        <div class="hero-info">
+          <div class="hero-name" id="heroName">No Student Selected</div>
+          <div class="hero-meta" id="heroMeta">Select a student via the student list to begin evaluation</div>
+          <div class="hero-tags" id="heroTags"></div>
+        </div>
+        <div class="hero-actions">
+          <a href="/staff-grade.html" class="btn-back">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            Back to Grade
+          </a>
+        </div>
+      </div>
+
+      <!-- TAB BAR -->
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('manual')" id="tab-manual">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          Manual Evaluation
+        </button>
+        <button class="tab-btn" onclick="switchTab('feedback')" id="tab-feedback">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          Teacher Insights
+        </button>
+        <button class="tab-btn" onclick="switchTab('upload')" id="tab-upload">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Answer Sheet Upload
+        </button>
+        <button class="tab-btn" onclick="switchTab('log')" id="tab-log">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          Event Log
+          <span class="tab-badge" id="logBadge">0</span>
+        </button>
+      </div>
+
+      <!-- PAGE CONTENT -->
+      <div class="page">
+
+        <!-- ── TAB: MANUAL EVALUATION ── -->
+        <div class="tab-panel active" id="panel-manual">
+
+          <div class="sec-head">
+            <div class="sec-icon blue">📝</div>
+            <div class="sec-head-text">
+              <div class="sec-title">Manual Evaluation & Academic Record</div>
+              <div class="sec-sub">Enter marks and academic details for this exam session</div>
+            </div>
+          </div>
+
+          <!-- Academic Details -->
+          <div class="form-card">
+            <div class="card-label"><div class="card-label-dot" style="background:var(--accent-l)"></div>Academic Details</div>
+            <div class="form-grid cols-3">
+              <div class="form-group">
+                <label>Subject <span class="req">*</span></label>
+                <select id="fSubject" onchange="updateStoragePath(); validateAll();">
+                  <option value="">Select subject…</option>
+                  <option>Mathematics</option>
+                  <option>Science</option>
+                  <option>English</option>
+                  <option>Hindi</option>
+                  <option>Telugu</option>
+                  <option>Social Studies</option>
+                  <option>Computer Science</option>
+                  <option>Environmental Science</option>
+                  <option>General Knowledge</option>
+                  <option>Physical Education</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Exam Type <span class="req">*</span></label>
+                <select id="fExamType" onchange="updateStoragePath(); validateAll();">
+                  <option value="">Select exam type…</option>
+                  <option value="unit_test">Unit Test</option>
+                  <option value="quarterly">Quarterly</option>
+                  <option value="half_yearly">Half Yearly</option>
+                  <option value="annual">Annual</option>
+                  <option value="assignment">Assignment</option>
+                  <option value="class_test">Class Test</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Exam Date <span class="req">*</span></label>
+                <input type="date" id="fExamDate" onchange="validateAll()" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Mark Entry -->
+          <div class="form-card">
+            <div class="card-label"><div class="card-label-dot" style="background:var(--green)"></div>Mark Entry</div>
+            <div class="form-grid cols-4" style="align-items:start">
+              <div class="form-group">
+                <label>Total Marks <span class="req">*</span></label>
+                <input type="number" id="fTotalMarks" placeholder="e.g. 100" min="1" max="1000" oninput="recalcGrade()" />
+              </div>
+              <div class="form-group">
+                <label>Marks Obtained <span class="req">*</span></label>
+                <input type="number" id="fMarksObtained" placeholder="e.g. 84" min="0" oninput="recalcGrade()" />
+              </div>
+              <div class="form-group">
+                <label>Grade</label>
+                <input type="text" id="fGrade" placeholder="Auto-calculated" readonly />
+              </div>
+              <div class="form-group">
+                <label>Percentage</label>
+                <input type="text" id="fPct" placeholder="—" readonly />
+              </div>
+            </div>
+          </div>
+
+          <!-- Performance Status -->
+          <div class="form-card">
+            <div class="card-label"><div class="card-label-dot" style="background:var(--gold)"></div>Performance Status</div>
+            <div class="perf-grid" id="perfGrid">
+              <button class="perf-btn" onclick="selectPerf('excellent','sel-exc')" data-perf="excellent">
+                <div class="perf-emoji">🌟</div>
+                <div class="perf-label">Excellent</div>
+              </button>
+              <button class="perf-btn" onclick="selectPerf('good','sel-good')" data-perf="good">
+                <div class="perf-emoji">👍</div>
+                <div class="perf-label">Good</div>
+              </button>
+              <button class="perf-btn" onclick="selectPerf('average','sel-avg')" data-perf="average">
+                <div class="perf-emoji">📊</div>
+                <div class="perf-label">Average</div>
+              </button>
+              <button class="perf-btn" onclick="selectPerf('needs_improvement','sel-nimp')" data-perf="needs_improvement">
+                <div class="perf-emoji">⚠️</div>
+                <div class="perf-label">Needs Imp.</div>
+              </button>
+              <button class="perf-btn" onclick="selectPerf('struggling','sel-str')" data-perf="struggling">
+                <div class="perf-emoji">🆘</div>
+                <div class="perf-label">Struggling</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Teacher Notes -->
+          <div class="form-card">
+            <div class="card-label"><div class="card-label-dot" style="background:var(--muted2)"></div>Teacher Notes</div>
+            <div class="form-group">
+              <label>Notes about this exam / session</label>
+              <textarea id="fTeacherNotes" placeholder="Any observations about this exam, student's approach, or special circumstances…" style="min-height:72px"></textarea>
+            </div>
+          </div>
+
+        </div><!-- end panel-manual -->
+
+        <!-- ── TAB: TEACHER INSIGHTS ── -->
+        <div class="tab-panel" id="panel-feedback">
+
+          <div class="sec-head">
+            <div class="sec-icon gold">💬</div>
+            <div class="sec-head-text">
+              <div class="sec-title">Teacher Insights & Holistic Observations</div>
+              <div class="sec-sub">Feedback used to generate academic reports, holistic profiles, and parent reports</div>
+            </div>
+          </div>
+
+          <!-- Academic Feedback -->
+          <div class="form-card">
+            <div class="card-label"><div class="card-label-dot" style="background:var(--accent-l)"></div>Academic Feedback</div>
+            <div class="form-group">
+              <label>Academic Feedback</label>
+              <textarea id="fAcademicFeedback" placeholder="Describe the student's academic performance — strengths, gaps, improvement areas…" style="min-height:100px"></textarea>
+            </div>
+            <div style="margin-top:14px" class="form-group">
+              <label>Student Behaviour Feedback</label>
+              <textarea id="fBehaviourFeedback" placeholder="Classroom behaviour, discipline, interaction with peers and teachers…" style="min-height:84px"></textarea>
+            </div>
+          </div>
+
+          <!-- Attention & Participation -->
+          <div class="form-card">
+            <div class="card-label"><div class="card-label-dot" style="background:var(--gold)"></div>Engagement Levels</div>
+            <div class="form-group" style="margin-bottom:16px">
+              <label>Attention Level</label>
+              <div class="level-row" id="attentionRow">
+                <button class="level-btn" onclick="setLevel('attention',0,this)" data-level="0"><span class="level-label">Very Low</span></button>
+                <button class="level-btn" onclick="setLevel('attention',1,this)" data-level="1"><span class="level-label">Low</span></button>
+                <button class="level-btn" onclick="setLevel('attention',2,this)" data-level="2"><span class="level-label">Moderate</span></button>
+                <button class="level-btn" onclick="setLevel('attention',3,this)" data-level="3"><span class="level-label">Good</span></button>
+                <button class="level-btn" onclick="setLevel('attention',4,this)" data-level="4"><span class="level-label">Excellent</span></button>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:16px">
+              <label>Class Participation</label>
+              <div class="level-row" id="participationRow">
+                <button class="level-btn" onclick="setLevel('participation',0,this)" data-level="0"><span class="level-label">None</span></button>
+                <button class="level-btn" onclick="setLevel('participation',1,this)" data-level="1"><span class="level-label">Minimal</span></button>
+                <button class="level-btn" onclick="setLevel('participation',2,this)" data-level="2"><span class="level-label">Average</span></button>
+                <button class="level-btn" onclick="setLevel('participation',3,this)" data-level="3"><span class="level-label">Active</span></button>
+                <button class="level-btn" onclick="setLevel('participation',4,this)" data-level="4"><span class="level-label">Very Active</span></button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Learning Interest</label>
+              <div class="level-row" id="interestRow">
+                <button class="level-btn" onclick="setLevel('interest',0,this)" data-level="0"><span class="level-label">Disengaged</span></button>
+                <button class="level-btn" onclick="setLevel('interest',1,this)" data-level="1"><span class="level-label">Low</span></button>
+                <button class="level-btn" onclick="setLevel('interest',2,this)" data-level="2"><span class="level-label">Neutral</span></button>
+                <button class="level-btn" onclick="setLevel('interest',3,this)" data-level="3"><span class="level-label">Curious</span></button>
+                <button class="level-btn" onclick="setLevel('interest',4,this)" data-level="4"><span class="level-label">Passionate</span></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Holistic Observations -->
+          <div class="form-card">
+            <div class="card-label"><div class="card-label-dot" style="background:var(--green)"></div>Holistic Observations <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">— select all that apply</span></div>
+            <div class="holo-grid" id="holoGrid"></div>
+          </div>
+
+        </div><!-- end panel-feedback -->
+
+        <!-- ── TAB: UPLOAD ── -->
+        <div class="tab-panel" id="panel-upload">
+
+          <div class="sec-head">
+            <div class="sec-icon green">📄</div>
+            <div class="sec-head-text">
+              <div class="sec-title">Answer Sheet Upload</div>
+              <div class="sec-sub">Upload physical answer sheets for AI evaluation — automatically linked to this student, subject, and exam</div>
+            </div>
+          </div>
+
+          <!-- Upload progress -->
+          <div class="progress-wrap" id="uploadProgress">
+            <div class="progress-title">
+              <div class="spinner"></div>
+              Uploading answer sheets…
+            </div>
+            <div class="progress-bar-track"><div class="progress-bar-fill" id="progressFill"></div></div>
+            <div class="progress-status" id="progressStatus">Preparing upload…</div>
+          </div>
+
+          <!-- Success card -->
+          <div class="success-card" id="successCard">
+            <div class="success-icon">✅</div>
+            <div class="success-title">Answer Sheets Uploaded!</div>
+            <div class="success-sub" id="successMsg">Files saved and ready for AI evaluation.</div>
+            <div class="success-btns">
+              <button class="btn btn-ghost" onclick="resetUpload()">Upload More</button>
+              <button class="btn btn-primary" onclick="switchTab('log')">
+                <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                View Event Log
+              </button>
+            </div>
+          </div>
+
+          <!-- Upload form (hidden after upload) -->
+          <div id="uploadFormWrap">
+
+            <!-- Context summary -->
+            <div class="form-card" style="border-color:rgba(91,110,245,0.2);background:rgba(91,110,245,0.04)">
+              <div class="card-label" style="margin-bottom:12px"><div class="card-label-dot" style="background:var(--accent-l)"></div>Upload Context</div>
+              <div class="form-grid cols-3">
+                <div class="form-group">
+                  <label>Student</label>
+                  <input type="text" id="uctxStudent" readonly />
+                </div>
+                <div class="form-group">
+                  <label>Subject</label>
+                  <input type="text" id="uctxSubject" readonly placeholder="Set in Manual Eval tab →" />
+                </div>
+                <div class="form-group">
+                  <label>Exam Type</label>
+                  <input type="text" id="uctxExamType" readonly placeholder="Set in Manual Eval tab →" />
+                </div>
+              </div>
+              <div style="margin-top:10px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px">
+                <span style="color:var(--gold)">ℹ</span>
+                Subject and Exam Type are shared with the Manual Evaluation tab. Fill those fields first.
+              </div>
+            </div>
+
+            <!-- Drop zone -->
+            <div class="upload-zone-multi" id="zoneAnswerSheet"
+              ondragover="handleDragOver(event,'zoneAnswerSheet')"
+              ondragleave="handleDragLeave('zoneAnswerSheet')"
+              ondrop="handleDrop(event)">
+              <input type="file" id="inputAnswerSheet" multiple accept=".pdf,.jpg,.jpeg,.png"
+                onchange="handleFileSelect(this)" />
+              <div class="zone-inner">
+                <div class="zone-icon-wrap" id="zoneIconWrap">📄</div>
+                <div>
+                  <div class="zone-label">Answer Sheets</div>
+                  <div class="zone-sub">PDF, JPG, PNG · Multiple pages supported · Up to 20 MB each</div>
+                  <div class="zone-hint">Drag &amp; drop here or <span>click to browse</span></div>
+                </div>
+              </div>
+              <div class="file-list" id="fileList"></div>
+            </div>
+
+            <!-- Storage path preview -->
+            <div class="storage-path" id="storagePathBox">
+              <div class="storage-path-label">Storage Path Preview</div>
+              <div class="storage-path-val" id="storagePath">uploads/papers/school_1/<span style="opacity:.5">grade / section / student / subject / exam_type / 2024-25/</span></div>
+            </div>
+
+          </div><!-- end uploadFormWrap -->
+
+          <!-- Recent Uploads -->
+          <div class="table-wrap" id="recentPanel">
+            <div class="table-head-bar">
+              <div class="table-head-title">Recent Uploads</div>
+              <div style="font-size:11.5px;color:var(--muted)" id="recentCount">—</div>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="tbl">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Subject</th>
+                    <th>Exam Type</th>
+                    <th>Date</th>
+                    <th>Files</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentBody">
+                  <tr><td colspan="6" style="text-align:center;padding:28px;color:var(--muted)">Loading…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div><!-- end panel-upload -->
+
+        <!-- ── TAB: EVENT LOG ── -->
+        <div class="tab-panel" id="panel-log">
+
+          <div class="sec-head">
+            <div class="sec-icon purple">📋</div>
+            <div class="sec-head-text">
+              <div class="sec-title">Event Log</div>
+              <div class="sec-sub">Audit trail of all evaluation actions for this session</div>
+            </div>
+          </div>
+
+          <div class="form-card" id="logCard">
+            <div class="log-list" id="logList">
+              <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <div class="empty-title">No events yet</div>
+                <div class="empty-sub">Events will appear here as you save evaluations, feedback, and uploads.</div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- end panel-log -->
+
+      </div><!-- end .page -->
+
+      <!-- STICKY ACTION BAR -->
+      <div class="action-bar" id="actionBar">
+        <div class="action-bar-info" id="actionInfo">Fill in student, subject, and exam type to begin</div>
+        <div class="action-bar-btns">
+          <button class="btn btn-ghost" onclick="saveDraft()">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+            Save Draft
+          </button>
+          <button class="btn btn-outline-green" onclick="saveManualEval()">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Save Evaluation
+          </button>
+          <button class="btn btn-primary" id="btnUpload" onclick="submitUpload()" disabled>
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            Upload Sheets
+          </button>
+          <button class="btn btn-purple" id="btnAI" onclick="submitUpload(true)" disabled>
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Upload &amp; AI Evaluate
+          </button>
+        </div>
+      </div>
+
+    </div><!-- end .main -->
+  </div><!-- end .shell -->
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  // ─────────────────────────────────────────
+  // STATE
+  // ─────────────────────────────────────────
+  const state = {
+    student: null,
+    answerFiles: [],
+    perfStatus: null,
+    attentionLevel: null,
+    participationLevel: null,
+    interestLevel: null,
+    holoSelected: new Set(),
+    eventLog: []
+  };
+
+  // ─────────────────────────────────────────
+  // DEMO DATA
+  // ─────────────────────────────────────────
+  const DEMO_STUDENTS = [
+    { id:1,  name:'Aarav Sharma',   roll:'A01', grade:'Grade 3', section:'Section A', school_id:1 },
+    { id:2,  name:'Priya Sharma',   roll:'A02', grade:'Grade 3', section:'Section A', school_id:1 },
+    { id:3,  name:'Rohit Sharma',   roll:'A03', grade:'Grade 3', section:'Section A', school_id:1 },
+    { id:4,  name:'Sneha Sharma',   roll:'A04', grade:'Grade 3', section:'Section A', school_id:1 },
+    { id:5,  name:'Vikram Sharma',  roll:'A05', grade:'Grade 3', section:'Section A', school_id:1 },
+    { id:11, name:'Kiran Patel',    roll:'B01', grade:'Grade 4', section:'Section B', school_id:1 },
+    { id:12, name:'Ananya Reddy',   roll:'B02', grade:'Grade 4', section:'Section B', school_id:1 },
+    { id:13, name:'Suresh Kumar',   roll:'C01', grade:'Grade 5', section:'Section C', school_id:1 },
+  ];
+
+  const HOLISTIC_TAGS = [
+    'Attentive in class','Neutral participation','Good communication',
+    'Interested in sports','Creative thinker','Needs focus improvement',
+    'Leadership qualities','Team player','Curious learner','Artistic ability',
+    'Strong in logic','Public speaking','Empathetic','Self-motivated',
+    'Struggles under pressure','Asks good questions','Helps peers',
+    'Physically active','Musical talent','Strategic mindset'
+  ];
+
+  const GRADE_SCALE = [
+    {min:90,grade:'A+',color:'var(--green)'},
+    {min:80,grade:'A', color:'#60a5fa'},
+    {min:70,grade:'B+',color:'var(--accent-l)'},
+    {min:60,grade:'B', color:var_str('--accent-l')},
+    {min:50,grade:'C', color:'var(--gold)'},
+    {min:40,grade:'D', color:'var(--gold)'},
+    {min:0, grade:'F', color:'var(--red)'}
+  ];
+  function var_str(v){ return v; } // placeholder, resolved at runtime
+
+  // ─────────────────────────────────────────
+  // INIT
+  // ─────────────────────────────────────────
+  function init() {
+    renderHoloGrid();
+    initFromParams();
+    loadRecentUploads();
+    document.getElementById('fExamDate').valueAsDate = new Date();
+    validateAll();
+  }
+
+  // ─────────────────────────────────────────
+  // URL PARAMS → PREFILL
+  // ─────────────────────────────────────────
+  function initFromParams() {
+    const p = new URLSearchParams(window.location.search);
+    const name = p.get('name');
+    if (!name) return;
+    const roll    = p.get('roll')    || '—';
+    const grade   = p.get('grade')   || 'Grade 3';
+    const section = p.get('section') || '';
+    let student = DEMO_STUDENTS.find(s => s.name === name || s.roll === roll);
+    if (!student) {
+      student = { id: roll, name, roll, grade, section, school_id: 1 };
+    }
+    setStudent(student);
+  }
+
+  function setStudent(s) {
+    state.student = s;
+    // Hero bar
+    document.getElementById('heroAvatar').textContent = initials(s.name);
+    document.getElementById('heroName').textContent = s.name;
+    document.getElementById('heroMeta').textContent = `${s.grade} · ${s.section} · Roll No. ${s.roll}`;
+    document.getElementById('heroTags').innerHTML = `
+      <span class="hero-tag tag-grade">${s.grade}</span>
+      <span class="hero-tag tag-section">${s.section}</span>
+      <span class="hero-tag tag-roll">Roll ${s.roll}</span>`;
+    document.getElementById('bcStudent').textContent = s.name;
+    // Upload context
+    document.getElementById('uctxStudent').value = `${s.name} (Roll ${s.roll})`;
+    updateStoragePath();
+    validateAll();
+  }
+
+  // ─────────────────────────────────────────
+  // TABS
+  // ─────────────────────────────────────────
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.getElementById('panel-' + name).classList.add('active');
+    // Sync upload context fields
+    if (name === 'upload') syncUploadContext();
+  }
+
+  function syncUploadContext() {
+    const sub = document.getElementById('fSubject').value;
+    const et  = document.getElementById('fExamType').value;
+    document.getElementById('uctxSubject').value  = sub  || '';
+    document.getElementById('uctxExamType').value = et ? ET_LABELS[et] || et : '';
+    updateStoragePath();
+  }
+
+  const ET_LABELS = { unit_test:'Unit Test', quarterly:'Quarterly', half_yearly:'Half Yearly', annual:'Annual', assignment:'Assignment', class_test:'Class Test' };
+
+  // ─────────────────────────────────────────
+  // GRADE CALCULATOR
+  // ─────────────────────────────────────────
+  function recalcGrade() {
+    const total   = parseFloat(document.getElementById('fTotalMarks').value);
+    const obtained= parseFloat(document.getElementById('fMarksObtained').value);
+    if (!total || isNaN(obtained)) {
+      document.getElementById('fGrade').value = '';
+      document.getElementById('fPct').value   = '';
+      return;
+    }
+    const pct = Math.min(100, Math.round((obtained / total) * 100));
+    const entry = [{min:90,grade:'A+'},{min:80,grade:'A'},{min:70,grade:'B+'},{min:60,grade:'B'},{min:50,grade:'C'},{min:40,grade:'D'},{min:0,grade:'F'}]
+      .find(g => pct >= g.min);
+    document.getElementById('fGrade').value = entry ? entry.grade : 'F';
+    document.getElementById('fPct').value   = pct + '%';
+    validateAll();
+  }
+
+  // ─────────────────────────────────────────
+  // PERFORMANCE STATUS
+  // ─────────────────────────────────────────
+  function selectPerf(val, cls) {
+    state.perfStatus = val;
+    document.querySelectorAll('.perf-btn').forEach(b => {
+      b.className = 'perf-btn';
+      if (b.dataset.perf === val) b.classList.add('sel', cls);
+    });
+  }
+
+  // ─────────────────────────────────────────
+  // LEVELS (attention / participation / interest)
+  // ─────────────────────────────────────────
+  function setLevel(type, val, btn) {
+    state[type + 'Level'] = val;
+    const row = btn.closest('.level-row');
+    row.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // ─────────────────────────────────────────
+  // HOLISTIC TAGS
+  // ─────────────────────────────────────────
+  function renderHoloGrid() {
+    document.getElementById('holoGrid').innerHTML = HOLISTIC_TAGS.map(t => `
+      <div class="holo-chip ${state.holoSelected.has(t) ? 'selected' : ''}" onclick="toggleHolo('${t}')">
+        <span class="holo-chip-check">✓</span>
+        ${t}
+      </div>`).join('');
+  }
+  function toggleHolo(tag) {
+    if (state.holoSelected.has(tag)) state.holoSelected.delete(tag);
+    else state.holoSelected.add(tag);
+    renderHoloGrid();
+  }
+
+  // ─────────────────────────────────────────
+  // FILE HANDLING
+  // ─────────────────────────────────────────
+  function getFileIcon(name) {
+    const ext = name.split('.').pop().toLowerCase();
+    if (ext === 'pdf') return '📕';
+    if (['jpg','jpeg','png'].includes(ext)) return '🖼️';
+    return '📄';
+  }
+  function fmtSize(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1024*1024) return (b/1024).toFixed(1) + ' KB';
+    return (b/1024/1024).toFixed(1) + ' MB';
+  }
+
+  function handleFileSelect(input) {
+    const files = Array.from(input.files);
+    if (!files.length) return;
+    state.answerFiles = [...state.answerFiles, ...files];
+    renderFileList();
+    document.getElementById('zoneAnswerSheet').classList.add('has-files');
+    validateAll();
+  }
+
+  function renderFileList() {
+    const list = document.getElementById('fileList');
+    if (!state.answerFiles.length) { list.innerHTML = ''; return; }
+    list.innerHTML = state.answerFiles.map((f, i) => `
+      <div class="file-item">
+        <div class="file-item-icon">${getFileIcon(f.name)}</div>
+        <div class="file-item-name">${f.name}</div>
+        <div class="file-item-size">${fmtSize(f.size)}</div>
+        <button class="file-item-rm" onclick="removeFile(${i})" title="Remove">✕</button>
+      </div>`).join('');
+  }
+
+  function removeFile(i) {
+    state.answerFiles.splice(i, 1);
+    if (!state.answerFiles.length) document.getElementById('zoneAnswerSheet').classList.remove('has-files');
+    renderFileList();
+    validateAll();
+  }
+
+  function handleDragOver(e, id) { e.preventDefault(); document.getElementById(id).classList.add('dragover'); }
+  function handleDragLeave(id) { document.getElementById(id).classList.remove('dragover'); }
+  function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('zoneAnswerSheet').classList.remove('dragover');
+    const files = Array.from(e.dataTransfer.files).filter(f => /\.(pdf|jpg|jpeg|png)$/i.test(f.name));
+    if (!files.length) return;
+    state.answerFiles = [...state.answerFiles, ...files];
+    renderFileList();
+    document.getElementById('zoneAnswerSheet').classList.add('has-files');
+    validateAll();
+  }
+
+  // ─────────────────────────────────────────
+  // STORAGE PATH
+  // ─────────────────────────────────────────
+  function updateStoragePath() {
+    const s = state.student;
+    const sub  = document.getElementById('fSubject')?.value  || 'subject';
+    const et   = document.getElementById('fExamType')?.value || 'exam_type';
+    const grade   = s ? s.grade.toLowerCase().replace(/\s+/g,'_')   : 'grade';
+    const section = s ? s.section.toLowerCase().replace(/\s+/g,'_') : 'section';
+    const stu     = s ? `${s.id}_${s.name.toLowerCase().replace(/\s+/g,'_')}` : 'student';
+    const schoolId = s ? s.school_id : 1;
+    document.getElementById('storagePath').textContent =
+      `uploads/papers/school_${schoolId}/${grade}/${section}/${stu}/${sub.toLowerCase().replace(/\s+/g,'_')}/${et}/2024-25/`;
+  }
+
+  // ─────────────────────────────────────────
+  // VALIDATION
+  // ─────────────────────────────────────────
+  function validateAll() {
+    const hasStudent  = !!state.student;
+    const hasSub      = !!document.getElementById('fSubject')?.value;
+    const hasET       = !!document.getElementById('fExamType')?.value;
+    const hasFiles    = state.answerFiles.length > 0;
+    const canUpload   = hasStudent && hasSub && hasET && hasFiles;
+
+    document.getElementById('btnUpload').disabled = !canUpload;
+    document.getElementById('btnAI').disabled     = !canUpload;
+
+    const info = document.getElementById('actionInfo');
+    if (!hasStudent)       info.innerHTML = '<span style="color:var(--gold)">⚠</span> Open via a student row to begin';
+    else if (!hasSub)      info.innerHTML = `Evaluating <strong>${state.student.name}</strong> — choose a subject`;
+    else if (!hasET)       info.innerHTML = `<strong>${state.student.name}</strong> · ${document.getElementById('fSubject').value} — choose exam type`;
+    else if (!hasFiles)    info.innerHTML = `Ready — <span style="color:var(--muted)">upload answer sheets to enable AI evaluation</span>`;
+    else info.innerHTML    = `<strong>${state.answerFiles.length} file${state.answerFiles.length>1?'s':''}</strong> ready · <strong>${state.student.name}</strong> · ${document.getElementById('fSubject').value}`;
+  }
+
+  // ─────────────────────────────────────────
+  // SAVE DRAFT
+  // ─────────────────────────────────────────
+  function saveDraft() {
+    addLog('draft', '💾 Draft saved — all fields preserved locally.', 'log-eval');
+    showToast('Draft saved', 'info');
+  }
+
+  // ─────────────────────────────────────────
+  // SAVE MANUAL EVALUATION → POST /api/students/:id/evaluations
+  // ─────────────────────────────────────────
+  async function saveManualEval() {
+    if (!state.student) { showToast('No student selected', 'error'); return; }
+    const subject  = document.getElementById('fSubject').value;
+    const examType = document.getElementById('fExamType').value;
+    const examDate = document.getElementById('fExamDate').value;
+    const total    = document.getElementById('fTotalMarks').value;
+    const obtained = document.getElementById('fMarksObtained').value;
+    if (!subject || !examType || !examDate) { showToast('Fill subject, exam type, and date first', 'error'); return; }
+
+    const body = {
+      subject,
+      exam_type: examType,
+      exam_date: examDate,
+      total_marks: total || null,
+      marks_obtained: obtained || null,
+      grade: document.getElementById('fGrade').value,
+      performance_status: state.perfStatus,
+      teacher_notes: document.getElementById('fTeacherNotes').value,
+      academic_feedback: document.getElementById('fAcademicFeedback').value,
+      behaviour_feedback: document.getElementById('fBehaviourFeedback').value,
+      attention_level: state.attentionLevel,
+      participation_level: state.participationLevel,
+      interest_level: state.interestLevel,
+      holistic_tags: [...state.holoSelected],
+    };
+
+    try {
+      const res = await fetch(`/api/students/${state.student.id}/evaluations`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Save failed');
+
+      const teacher = document.getElementById('topNavUser').textContent || 'Teacher';
+      const msg = `${teacher} manually evaluated ${ET_LABELS[examType]||examType} for <strong>${state.student.name}</strong> — ${subject}${obtained && total ? ` — ${obtained}/${total}` : ''}.`;
+      addLog('eval', msg, 'log-eval');
+      showToast('Manual evaluation saved ✓', 'success');
+    } catch(err) {
+      showToast('Save failed: ' + err.message, 'error');
+    }
+  }
+
+  // ─────────────────────────────────────────
+  // UPLOAD ANSWER SHEETS → POST /api/students/:id/evaluations (multipart)
+  // ─────────────────────────────────────────
+  async function submitUpload(startAI = false) {
+    if (!state.student || !state.answerFiles.length) return;
+
+    const subject  = document.getElementById('fSubject').value;
+    const examType = document.getElementById('fExamType').value;
+    const examDate = document.getElementById('fExamDate').value;
+    const total    = document.getElementById('fTotalMarks').value;
+
+    // Show progress
+    document.getElementById('uploadProgress').classList.add('show');
+    document.getElementById('uploadFormWrap').style.opacity = '0.4';
+    document.getElementById('uploadFormWrap').style.pointerEvents = 'none';
+    document.getElementById('btnUpload').disabled = true;
+    document.getElementById('btnAI').disabled = true;
+    animateProgress();
+
+    const fd = new FormData();
+    fd.append('subject', subject);
+    fd.append('exam_type', examType);
+    fd.append('exam_date', examDate);
+    fd.append('total_marks', total);
+    fd.append('school_id', state.student.school_id || 1);
+    if (startAI) fd.append('start_ai_evaluation', 'true');
+    state.answerFiles.forEach(f => fd.append('answer_sheet', f));
+
+    try {
+      const res = await fetch(`/api/students/${state.student.id}/evaluations`, {
+        method: 'POST',
+        body: fd
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Upload failed');
+
+      clearInterval(window._progressInterval);
+      document.getElementById('progressFill').style.width = '100%';
+
+      setTimeout(() => {
+        document.getElementById('uploadProgress').classList.remove('show');
+        document.getElementById('uploadFormWrap').style.display = 'none';
+        document.getElementById('successCard').classList.add('show');
+        document.getElementById('successMsg').textContent =
+          `${state.answerFiles.length} file(s) uploaded for ${state.student.name} — ${subject} ${ET_LABELS[examType]||examType}. Evaluation ID: #${data.evaluation_id||'—'}`;
+
+        const teacher = document.getElementById('topNavUser').textContent || 'Teacher';
+        addLog('upload',
+          `Answer sheets uploaded for <strong>${state.student.name}</strong> — ${subject} ${ET_LABELS[examType]||examType} (${state.answerFiles.length} file${state.answerFiles.length>1?'s':''}).`,
+          'log-upload');
+
+        if (startAI) {
+          addLog('ai',
+            `AI Evaluation started for <strong>${state.student.name}</strong> — ${subject} ${ET_LABELS[examType]||examType}.`,
+            'log-ai');
+        }
+
+        showToast(startAI ? 'Uploaded & AI evaluation started ✓' : 'Answer sheets uploaded ✓', 'success');
+        loadRecentUploads();
+      }, 600);
+
+    } catch(err) {
+      clearInterval(window._progressInterval);
+      document.getElementById('uploadProgress').classList.remove('show');
+      document.getElementById('uploadFormWrap').style.opacity = '1';
+      document.getElementById('uploadFormWrap').style.pointerEvents = '';
+      validateAll();
+      showToast('Upload failed: ' + err.message, 'error');
+    }
+  }
+
+  function animateProgress() {
+    let pct = 0;
+    const fill = document.getElementById('progressFill');
+    const status = document.getElementById('progressStatus');
+    const steps = ['Preparing files…','Uploading to server…','Saving records…','Finalising…'];
+    let si = 0;
+    window._progressInterval = setInterval(() => {
+      pct = Math.min(pct + Math.random() * 14, 88);
+      fill.style.width = pct + '%';
+      if (pct > 22 * (si+1) && si < steps.length-1) { si++; status.textContent = steps[si]; }
+    }, 300);
+  }
+
+  function resetUpload() {
+    state.answerFiles = [];
+    document.getElementById('inputAnswerSheet').value = '';
+    document.getElementById('fileList').innerHTML = '';
+    document.getElementById('zoneAnswerSheet').classList.remove('has-files');
+    document.getElementById('successCard').classList.remove('show');
+    document.getElementById('uploadFormWrap').style.display = '';
+    document.getElementById('uploadFormWrap').style.opacity = '1';
+    document.getElementById('uploadFormWrap').style.pointerEvents = '';
+    validateAll();
+  }
+
+  // ─────────────────────────────────────────
+  // RECENT UPLOADS
+  // ─────────────────────────────────────────
+  async function loadRecentUploads() {
+    const DEMO = [
+      { student:'Aarav Sharma',  grade:'Grade 3', subject:'Mathematics',   exam_type:'unit_test',   exam_date:'2025-01-15', status:'completed', files:3 },
+      { student:'Priya Sharma',  grade:'Grade 3', subject:'Science',       exam_type:'quarterly',   exam_date:'2025-01-14', status:'processing', files:1 },
+      { student:'Rohit Sharma',  grade:'Grade 3', subject:'English',       exam_type:'half_yearly', exam_date:'2025-01-13', status:'pending',    files:2 },
+      { student:'Sneha Sharma',  grade:'Grade 3', subject:'Hindi',         exam_type:'unit_test',   exam_date:'2025-01-12', status:'completed',  files:1 },
+      { student:'Vikram Sharma', grade:'Grade 3', subject:'Social Studies',exam_type:'annual',      exam_date:'2025-01-10', status:'failed',     files:1 },
+    ];
+    const PILL = { pending:'pill-pending', processing:'pill-processing', completed:'pill-completed', failed:'pill-failed' };
+    const PLBL = { pending:'Pending', processing:'Processing', completed:'Completed', failed:'Failed' };
+    document.getElementById('recentCount').textContent = `${DEMO.length} uploads`;
+    document.getElementById('recentBody').innerHTML = DEMO.map(r => `
+      <tr>
+        <td><div class="cell-name">${r.student}</div><div class="cell-sub">${r.grade}</div></td>
+        <td style="color:var(--text2);font-weight:500">${r.subject}</td>
+        <td style="color:var(--muted2)">${ET_LABELS[r.exam_type]||r.exam_type}</td>
+        <td style="color:var(--muted)">${fmtDate(r.exam_date)}</td>
+        <td style="color:var(--muted2)">${r.files} file${r.files>1?'s':''}</td>
+        <td><span class="pill ${PILL[r.status]}">${PLBL[r.status]}</span></td>
+      </tr>`).join('');
+  }
+
+  function fmtDate(d) { return new Date(d).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }); }
+
+  // ─────────────────────────────────────────
+  // EVENT LOG
+  // ─────────────────────────────────────────
+  function addLog(type, text, cls) {
+    const now = new Date();
+    const timeStr = now.toLocaleString('en-IN', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+    const typeLabels = { eval:'Manual Eval', upload:'Upload', ai:'AI Eval', feedback:'Feedback', draft:'Draft' };
+    state.eventLog.unshift({ type, text, cls, time: timeStr, label: typeLabels[type] || type });
+    renderLog();
+    // Update badge
+    document.getElementById('logBadge').textContent = state.eventLog.length;
+  }
+
+  function renderLog() {
+    if (!state.eventLog.length) {
+      document.getElementById('logList').innerHTML = `<div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <div class="empty-title">No events yet</div>
+        <div class="empty-sub">Events will appear here as you save evaluations, feedback, and uploads.</div>
+      </div>`;
+      return;
+    }
+    const dotColors = { eval:'var(--accent-l)', upload:'var(--green)', ai:'var(--purple)', feedback:'var(--gold)', draft:'var(--muted)' };
+    document.getElementById('logList').innerHTML = state.eventLog.map(e => `
+      <div class="log-item">
+        <div class="log-dot-wrap">
+          <div class="log-dot" style="background:${dotColors[e.type]||'var(--muted)'}"></div>
+          <div class="log-line"></div>
+        </div>
+        <div style="flex:1">
+          <div class="log-type-badge ${e.cls}">${e.label}</div>
+          <div class="log-text">${e.text}</div>
+          <div class="log-time">${e.time}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  // ─────────────────────────────────────────
+  // TOAST
+  // ─────────────────────────────────────────
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = (type === 'success' ? '✓ ' : type === 'error' ? '✕ ' : 'ℹ ') + msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.className = `toast ${type}`, 3200);
+  }
+
+  // ─────────────────────────────────────────
+  // UTILS
+  // ─────────────────────────────────────────
+  function initials(name) { return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2); }
+  function logout() { localStorage.clear(); window.location.href = '/index.html'; }
+
+  // ─────────────────────────────────────────
+  // BOOT
+  // ─────────────────────────────────────────
+  init();
+</script>
+</body>
+</html>

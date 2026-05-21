@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Byte — Add Assessment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet" />
+  <script src="/js/api.js"></script>
+  <script>tailwind.config = { theme: { extend: { colors: { "primary": "#070235", "secondary": "#006c4a", "secondary-container": "#82f5c1", "on-secondary-container": "#00714e", "surface-variant": "#e5e1e6", "on-surface-variant": "#47464f", "outline": "#787680", "outline-variant": "#c8c5d0", "error": "#ba1a1a", "error-container": "#ffdad6", "on-error-container": "#93000a", "primary-fixed": "#e3dfff", "on-primary-fixed": "#181445", "on-primary-fixed-variant": "#444173", "tertiary-fixed": "#ffdcc2", "on-tertiary-fixed-variant": "#633e1e", "surface-container": "#f1ecf2", "surface-container-low": "#f6f2f7", "background": "#fcf8fd" }, fontFamily: { sans: ["Lexend", "sans-serif"] } } } }</script>
+  <style>
+    * {
+      font-family: 'Lexend', sans-serif
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24
+    }
+
+    body {
+      background: #f4f3f8;
+      min-height: 100vh
+    }
+
+    .page-header {
+      background: linear-gradient(150deg, #070235 0%, #0f0b4a 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse 60% 80% at 100% 0%, rgba(99, 87, 200, 0.18) 0%, transparent 60%);
+    }
+
+    .dot-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: radial-gradient(circle, #fff 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* score button */
+    .score-btn {
+      padding: 14px 0;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 900;
+      border: 2px solid #e8e5ef;
+      color: #47464f;
+      background: #fff;
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+
+    .score-btn:hover {
+      border-color: #a5a3f0;
+      color: #070235
+    }
+
+    .score-btn.selected {
+      border-color: #070235;
+      background: #070235;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(7, 2, 53, 0.25);
+      transform: translateY(-2px);
+    }
+
+    .score-btn.s0.selected {
+      background: #ba1a1a;
+      border-color: #ba1a1a
+    }
+
+    .score-btn.s25.selected {
+      background: #d97706;
+      border-color: #d97706
+    }
+
+    .score-btn.s50.selected {
+      background: #6366f1;
+      border-color: #6366f1
+    }
+
+    .score-btn.s75.selected {
+      background: #2563eb;
+      border-color: #2563eb
+    }
+
+    .score-btn.s100.selected {
+      background: #006c4a;
+      border-color: #006c4a
+    }
+
+    /* prev entry card */
+    .entry-card {
+      background: #fff;
+      border-radius: 14px;
+      border: 1.5px solid #e8e5ef;
+      padding: 14px;
+      transition: box-shadow 0.15s;
+    }
+
+    .SCORE_BADGE_0 {
+      background: #ffdad6;
+      color: #93000a
+    }
+
+    .SCORE_BADGE_25 {
+      background: #ffdcc2;
+      color: #633e1e
+    }
+
+    .SCORE_BADGE_50 {
+      background: #e3dfff;
+      color: #444173
+    }
+
+    .SCORE_BADGE_75 {
+      background: #dbeafe;
+      color: #1e40af
+    }
+
+    .SCORE_BADGE_100 {
+      background: #82f5c1;
+      color: #00714e
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .fade-up {
+      animation: fadeUp 0.28s ease both
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: -400px 0
+      }
+
+      100% {
+        background-position: 400px 0
+      }
+    }
+
+    .shimmer {
+      background: linear-gradient(90deg, #ede9f6 25%, #f4f3f8 50%, #ede9f6 75%);
+      background-size: 800px 100%;
+      animation: shimmer 1.4s infinite linear;
+      border-radius: 12px;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .slide-down {
+      animation: slideDown 0.2s ease both
+    }
+  </style>
+</head>
+
+<body class="pb-24">
+
+  <!-- HEADER -->
+  <div class="page-header px-4 pt-5 pb-10">
+    <div class="dot-bg"></div>
+    <div class="max-w-xl mx-auto relative z-10">
+      <div class="flex items-center justify-between mb-5">
+        <button onclick="history.back()"
+          class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors active:scale-95">
+          <span class="material-symbols-outlined text-white" style="font-size:20px">arrow_back</span>
+        </button>
+        <span class="text-white font-black text-base tracking-tight">Byte</span>
+        <div class="w-9 h-9"></div><!-- spacer -->
+      </div>
+      <nav class="flex items-center gap-1.5 mb-3" id="breadcrumb"></nav>
+      <h1 class="text-white text-2xl font-black mb-0.5 leading-tight" id="pageTitle">New Entry</h1>
+      <p class="text-indigo-300/80 text-sm" id="pageSubtitle"></p>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main class="max-w-xl mx-auto px-4 -mt-5 space-y-4">
+
+    <!-- Student card -->
+    <div class="bg-white rounded-2xl border border-surface-variant shadow-sm p-4 fade-up" id="studentCard">
+      <div class="shimmer h-12"></div>
+    </div>
+
+    <!-- Success banner -->
+    <div id="successBanner"
+      class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 slide-down flex items-center gap-3">
+      <span class="material-symbols-outlined text-emerald-600"
+        style="font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24">check_circle</span>
+      <p class="text-emerald-700 text-sm font-semibold flex-1">Assessment saved successfully!</p>
+      <button onclick="document.getElementById('successBanner').classList.add('hidden')"
+        class="text-emerald-400 hover:text-emerald-600 transition-colors">
+        <span class="material-symbols-outlined" style="font-size:18px">close</span>
+      </button>
+    </div>
+
+    <!-- Entry form -->
+    <div class="bg-white rounded-2xl border border-surface-variant shadow-sm p-5 fade-up" style="animation-delay:60ms">
+
+      <!-- Date -->
+      <div class="mb-5">
+        <label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest block mb-2">Date</label>
+        <input type="date" id="dateInput"
+          class="w-full border border-outline-variant rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all" />
+      </div>
+
+      <!-- Score -->
+      <div class="mb-5">
+        <label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest block mb-2">Score</label>
+        <div class="grid grid-cols-5 gap-2" id="scoreGrid"></div>
+        <div id="scoreHint" class="hidden mt-3 px-3 py-2.5 bg-surface-container-low rounded-xl">
+          <p class="text-xs text-on-surface-variant leading-relaxed" id="scoreHintText"></p>
+        </div>
+      </div>
+
+      <!-- Comment -->
+      <div class="mb-5">
+        <div class="flex items-center justify-between mb-2">
+          <label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest">
+            Observation <span id="commentRequired" class="text-error hidden">*required</span>
+          </label>
+          <span id="charCount" class="text-xs font-bold hidden"></span>
+        </div>
+        <textarea id="commentInput" rows="4" placeholder="Optional observation for this session…"
+          class="w-full border border-outline-variant rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 resize-none leading-relaxed transition-all"></textarea>
+      </div>
+
+      <!-- Error -->
+      <div id="errorBox"
+        class="hidden bg-error-container border border-red-100 rounded-xl p-3.5 mb-4 flex items-start gap-2.5">
+        <span class="material-symbols-outlined text-error flex-shrink-0" style="font-size:18px">error</span>
+        <p id="errorMsg" class="text-on-error-container text-sm leading-relaxed"></p>
+      </div>
+
+      <button id="submitBtn" onclick="submitAssessment()"
+        class="w-full font-black py-3.5 rounded-2xl text-sm text-white transition-all active:scale-[0.98] shadow-sm hover:shadow-md"
+        style="background:#070235">
+        Save Assessment
+      </button>
+    </div>
+
+    <!-- Previous entries -->
+    <div class="fade-up" style="animation-delay:100ms">
+      <div class="flex items-center justify-between mb-3">
+        <p class="text-xs font-bold text-on-surface-variant uppercase tracking-widest">Previous Entries</p>
+        <span id="prevCountBadge" class="text-xs font-bold text-on-surface-variant"></span>
+      </div>
+      <div class="space-y-2.5" id="prevList">
+        <div class="entry-card shimmer h-14"></div>
+        <div class="entry-card shimmer h-14"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav
+    class="fixed bottom-0 left-0 w-full flex justify-around items-center py-2 bg-white/90 backdrop-blur-md border-t border-slate-100 shadow-sm z-50">
+    <a href="/staff-dashboard.html"
+      class="flex flex-col items-center text-slate-400 text-[10px] font-bold gap-0.5 hover:text-primary transition-colors">
+      <span class="material-symbols-outlined text-xl">dashboard</span>Dashboard
+    </a>
+    <div class="flex flex-col items-center text-primary text-[10px] font-bold gap-0.5">
+      <span class="material-symbols-outlined text-xl" style="font-variation-settings:'FILL' 1">edit_note</span>Entry
+    </div>
+    <button onclick="logout()"
+      class="flex flex-col items-center text-slate-400 text-[10px] font-bold gap-0.5 hover:text-error transition-colors">
+      <span class="material-symbols-outlined text-xl">logout</span>Logout
+    </button>
+  </nav>
+
+  <script>
+    const SCORE_HINTS = {
+      0: 'Not engaged / absent — observation optional',
+      25: 'Very low engagement — observation optional',
+      50: 'Average performance — observation optional',
+      75: 'Good performance — detailed observation required (min 80 chars)',
+      100: 'Exceptional — detailed observation required (min 80 chars)',
+    };
+    const SCORE_CLASSES = {
+      0: 's0', 25: 's25', 50: 's50', 75: 's75', 100: 's100'
+    };
+
+    let selectedScore = null;
+    let studentId, activityId, activityName;
+
+    function renderScoreGrid() {
+      document.getElementById('scoreGrid').innerHTML = [0, 25, 50, 75, 100].map(v => `
+    <button onclick="selectScore(${v})" id="score-${v}"
+      class="score-btn ${SCORE_CLASSES[v]} ${selectedScore === v ? 'selected' : ''}">
+      ${v}
+    </button>`).join('');
+    }
+
+    function selectScore(v) {
+      selectedScore = v;
+      renderScoreGrid();
+      const needsCmt = v > 50;
+      document.getElementById('scoreHintText').textContent = SCORE_HINTS[v];
+      document.getElementById('scoreHint').classList.remove('hidden');
+      document.getElementById('commentRequired').classList.toggle('hidden', !needsCmt);
+      document.getElementById('charCount').classList.toggle('hidden', !needsCmt);
+      document.getElementById('commentInput').placeholder = needsCmt
+        ? 'Describe specifically what you observed — what stood out? (min 80 characters required)'
+        : 'Optional observation for this session…';
+      updateCharCount();
+      // clear any existing error
+      document.getElementById('errorBox').classList.add('hidden');
+    }
+
+    function updateCharCount() {
+      if (selectedScore === null || selectedScore <= 50) return;
+      const n = document.getElementById('commentInput').value.trim().length;
+      const el = document.getElementById('charCount');
+      el.textContent = `${n} / 80 min`;
+      el.className = `text-xs font-bold ${n >= 80 ? 'text-secondary' : 'text-amber-500'}`;
+    }
+
+    function scoreBadgeClass(score) {
+      return `SCORE_BADGE_${score}`;
+    }
+
+    async function submitAssessment() {
+      const errBox = document.getElementById('errorBox');
+      const errMsg = document.getElementById('errorMsg');
+      errBox.classList.add('hidden');
+
+      if (selectedScore === null) {
+        errMsg.textContent = 'Please select a score.';
+        errBox.classList.remove('hidden'); return;
+      }
+      const comment = document.getElementById('commentInput').value.trim();
+      const date = document.getElementById('dateInput').value;
+      if (!date) {
+        errMsg.textContent = 'Please select a date.';
+        errBox.classList.remove('hidden'); return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.innerHTML = `<span class="inline-flex items-center gap-2 justify-center">
+    <svg class="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+    </svg>Saving…</span>`;
+      btn.disabled = true;
+
+      try {
+        await api('POST', '/assessments', {
+          student_id: studentId, activity_id: activityId,
+          assessed_date: date, score: selectedScore, comment
+        });
+
+        // reset form
+        selectedScore = null;
+        renderScoreGrid();
+        document.getElementById('commentInput').value = '';
+        document.getElementById('scoreHint').classList.add('hidden');
+        document.getElementById('commentRequired').classList.add('hidden');
+        document.getElementById('charCount').classList.add('hidden');
+        document.getElementById('commentInput').placeholder = 'Optional observation for this session…';
+
+        const banner = document.getElementById('successBanner');
+        banner.classList.remove('hidden');
+        banner.classList.add('slide-down');
+        setTimeout(() => banner.classList.add('hidden'), 4000);
+
+        loadHistory();
+      } catch (err) {
+        errMsg.textContent = err.message;
+        errBox.classList.remove('hidden');
+        errBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } finally {
+        btn.innerHTML = 'Save Assessment';
+        btn.disabled = false;
+      }
+    }
+
+    async function loadHistory() {
+      try {
+        const { assessments, student } = await api('GET', `/assessments/students/${studentId}`);
+        const prev = assessments.filter(a => a.activity_name === activityName);
+
+        document.getElementById('prevCountBadge').textContent = `${prev.length} total`;
+
+        if (!prev.length) {
+          document.getElementById('prevList').innerHTML =
+            `<div class="entry-card text-center py-6 text-on-surface-variant">
+          <span class="material-symbols-outlined text-3xl text-outline block mb-1">assignment</span>
+          <span class="text-sm font-semibold">No entries yet for ${activityName}</span>
+         </div>`;
+          return;
+        }
+
+        document.getElementById('prevList').innerHTML = prev.slice(0, 5).map((a, i) => `
+      <div class="entry-card fade-up" style="animation-delay:${i * 40}ms">
+        <div class="flex items-start justify-between gap-3 mb-1.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-black px-2.5 py-1 rounded-full ${scoreBadgeClass(a.score)}">${a.score}</span>
+            <span class="text-xs font-semibold text-primary">${a.activity_name}</span>
+          </div>
+          <div class="text-right">
+            <p class="text-[10px] text-on-surface-variant">Week ${a.week_number}</p>
+            <p class="text-[10px] text-on-surface-variant">${a.assessed_date}</p>
+          </div>
+        </div>
+        ${a.comment ? `<p class="text-xs text-on-surface-variant leading-relaxed mt-1">${a.comment}</p>` : ''}
+      </div>`).join('');
+      } catch (e) { console.error(e); }
+    }
+
+    (async () => {
+      const user = requireLogin('staff');
+      if (!user) return;
+      document.getElementById('nav') && (document.getElementById('nav').innerHTML = renderNav('staff'));
+
+      const params = new URLSearchParams(location.search);
+      studentId = params.get('studentId');
+      activityId = params.get('activityId');
+      activityName = params.get('activityName') || 'Activity';
+      const sectionId = params.get('sectionId');
+      const gradeLabel = params.get('gradeLabel') || 'Grade';
+      const sectionLabel = params.get('sectionLabel') || '';
+
+      // today's date, no future
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('dateInput').value = today;
+      document.getElementById('dateInput').max = today;
+
+      document.getElementById('commentInput').addEventListener('input', updateCharCount);
+
+      document.getElementById('breadcrumb').innerHTML = `
+    <a href="/staff-dashboard.html" class="text-indigo-300 hover:text-white font-bold text-[10px] uppercase tracking-wider transition-colors">Home</a>
+    <span class="material-symbols-outlined text-indigo-400/60" style="font-size:14px">chevron_right</span>
+    <a href="/staff-section.html?sectionId=${sectionId}&activityId=${activityId}&activityName=${encodeURIComponent(activityName)}&gradeLabel=${encodeURIComponent(gradeLabel)}&sectionLabel=${encodeURIComponent(sectionLabel)}"
+      class="text-indigo-300 hover:text-white font-bold text-[10px] uppercase tracking-wider transition-colors">Students</a>
+    <span class="material-symbols-outlined text-indigo-400/60" style="font-size:14px">chevron_right</span>
+    <span class="text-white font-bold text-[10px] uppercase tracking-wider">Entry</span>`;
+
+      document.getElementById('pageTitle').textContent = `New · ${activityName}`;
+      document.getElementById('pageSubtitle').textContent = `${gradeLabel} · Section ${sectionLabel}`;
+
+      renderScoreGrid();
+
+      try {
+        const { student, assessments } = await api('GET', `/assessments/students/${studentId}`);
+        const prev = assessments.filter(a => a.activity_name === activityName);
+
+        const av = ['bg-primary-fixed text-on-primary-fixed', 'bg-tertiary-fixed text-on-tertiary-fixed-variant', 'bg-secondary-container text-on-secondary-container'];
+        const avCls = av[student.id % av.length] || av[0];
+
+        document.getElementById('studentCard').innerHTML = `
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center font-black text-sm flex-shrink-0 ${avCls}">
+          ${initials(student.name)}
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="font-black text-primary truncate">${student.name}</p>
+          <p class="text-xs text-on-surface-variant">Roll ${student.roll_number} · ${student.grade_label} · Sec ${student.section_label}</p>
+        </div>
+        <div class="text-right flex-shrink-0">
+          <p class="text-2xl font-black text-primary">${prev.length}</p>
+          <p class="text-[10px] text-on-surface-variant">${activityName}<br>entries</p>
+        </div>
+      </div>`;
+
+        document.getElementById('prevCountBadge').textContent = `${prev.length} total`;
+
+        document.getElementById('prevList').innerHTML = !prev.length
+          ? `<div class="entry-card text-center py-6 text-on-surface-variant">
+          <span class="material-symbols-outlined text-3xl text-outline block mb-1">assignment</span>
+          <span class="text-sm font-semibold">No entries yet for ${activityName}</span>
+         </div>`
+          : prev.slice(0, 5).map((a, i) => `
+          <div class="entry-card fade-up" style="animation-delay:${i * 40}ms">
+            <div class="flex items-start justify-between gap-3 mb-1.5">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-black px-2.5 py-1 rounded-full ${scoreBadgeClass(a.score)}">${a.score}</span>
+                <span class="text-xs font-semibold text-primary">${a.activity_name}</span>
+              </div>
+              <div class="text-right">
+                <p class="text-[10px] text-on-surface-variant">Week ${a.week_number}</p>
+                <p class="text-[10px] text-on-surface-variant">${a.assessed_date}</p>
+              </div>
+            </div>
+            ${a.comment ? `<p class="text-xs text-on-surface-variant leading-relaxed mt-1">${a.comment}</p>` : ''}
+          </div>`).join('');
+      } catch (e) {
+        console.error(e);
+        document.getElementById('studentCard').innerHTML =
+          `<div class="flex items-center gap-2 text-error">
+        <span class="material-symbols-outlined" style="font-size:18px">error</span>
+        <span class="text-sm font-semibold">Failed to load student info</span>
+       </div>`;
+      }
+    })();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Byte — Select School</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script src="/js/api.js"></script>
+    <script>tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#070235", "secondary": "#006c4a", "secondary-container": "#82f5c1",
+                        "on-secondary-container": "#00714e", "surface-variant": "#e5e1e6",
+                        "on-surface-variant": "#47464f", "outline": "#787680", "error": "#ba1a1a",
+                        "error-container": "#ffdad6", "on-error-container": "#93000a",
+                        "surface-container": "#f1ecf2", "surface-container-low": "#f6f2f7", "background": "#f4f3f8"
+                    }, fontFamily: { sans: ["Lexend", "sans-serif"] }
+                }
+            }
+        }</script>
+    <style>
+        * {
+            font-family: 'Lexend', sans-serif;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        body {
+            background: #f4f3f8;
+            min-height: 100vh;
+        }
+
+        /* Animated gradient header */
+        .hero-header {
+            background: linear-gradient(135deg, #070235 0%, #1a1560 40%, #0d0a4a 70%, #050220 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 60% 80% at 80% 50%, rgba(99, 87, 200, 0.18) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 60% at 20% 80%, rgba(0, 108, 74, 0.12) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .dot-grid {
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+            background-size: 24px 24px;
+            pointer-events: none;
+        }
+
+        /* School card */
+        .school-card {
+            background: #fff;
+            border-radius: 20px;
+            border: 1.5px solid #e8e5ef;
+            transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+            overflow: hidden;
+        }
+
+        .school-card:hover {
+            box-shadow: 0 8px 32px rgba(7, 2, 53, 0.10);
+            transform: translateY(-2px);
+            border-color: #c4c1f5;
+        }
+
+        /* Stat pill */
+        .stat-pill {
+            background: #f4f3f8;
+            border-radius: 10px;
+            padding: 8px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        /* Compliance bar */
+        .compliance-track {
+            background: #ede9f6;
+            border-radius: 99px;
+            height: 7px;
+            overflow: hidden;
+        }
+
+        .compliance-fill {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 0.8s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        /* Search */
+        .search-wrap input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(7, 2, 53, 0.10);
+        }
+
+        /* Sort button */
+        .sort-btn {
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .sort-btn.active {
+            background: #070235;
+            color: #fff;
+        }
+
+        /* Avatar gradient variants */
+        .av-0 {
+            background: linear-gradient(135deg, #070235, #3730a3);
+        }
+
+        .av-1 {
+            background: linear-gradient(135deg, #006c4a, #059669);
+        }
+
+        .av-2 {
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+        }
+
+        .av-3 {
+            background: linear-gradient(135deg, #b45309, #d97706);
+        }
+
+        .av-4 {
+            background: linear-gradient(135deg, #be185d, #ec4899);
+        }
+
+        /* Skeleton shimmer */
+        @keyframes shimmer {
+            0% {
+                background-position: -400px 0
+            }
+
+            100% {
+                background-position: 400px 0
+            }
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, #ede9f6 25%, #f4f3f8 50%, #ede9f6 75%);
+            background-size: 800px 100%;
+            animation: shimmer 1.4s infinite linear;
+            border-radius: 12px;
+        }
+
+        /* Fade in */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .card-enter {
+            animation: fadeUp 0.35s ease both;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── HERO HEADER ─────────────────────────────────────────── -->
+    <div class="hero-header px-4 pt-5 pb-10">
+        <div class="dot-grid"></div>
+        <div class="max-w-2xl mx-auto relative z-10">
+
+            <!-- Top bar -->
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-white text-lg">school</span>
+                    </div>
+                    <span class="text-white font-black text-xl tracking-tight">Byte</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button
+                        class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors relative">
+                        <span class="material-symbols-outlined text-white text-sm">notifications</span>
+                        <span
+                            class="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-400 rounded-full border border-white/20"></span>
+                    </button>
+                    <div id="avatarBtn"
+                        class="w-9 h-9 rounded-full bg-indigo-400/40 border border-white/20 flex items-center justify-center text-white text-xs font-black cursor-pointer hover:bg-indigo-400/60 transition-colors">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Welcome -->
+            <div class="mb-6">
+                <p class="text-indigo-300 text-sm font-semibold mb-1">Good morning 👋</p>
+                <h1 class="text-white text-2xl font-black leading-tight" id="welcomeName">Welcome back</h1>
+                <p class="text-indigo-300/80 text-sm mt-1">Select a school to continue</p>
+            </div>
+
+            <!-- Search -->
+            <div class="search-wrap relative">
+                <span
+                    class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-300 text-lg">search</span>
+                <input id="searchInput" type="text" placeholder="Search school name or city…"
+                    class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white/10 border border-white/15 text-white placeholder-indigo-300/60 text-sm font-medium backdrop-blur-sm transition-all" />
+            </div>
+        </div>
+    </div>
+
+    <!-- ── MAIN CONTENT ────────────────────────────────────────── -->
+    <main class="max-w-2xl mx-auto px-4 -mt-5 pb-24">
+
+        <!-- Sort + count bar -->
+        <div class="flex items-center justify-between mb-4">
+            <p class="text-xs font-semibold text-on-surface-variant" id="countLabel">Loading…</p>
+            <div class="flex items-center gap-1.5">
+                <button onclick="setSort('alpha')" id="sort-alpha"
+                    class="sort-btn active text-xs font-bold px-3 py-1.5 rounded-lg border border-surface-variant text-on-surface-variant">A–Z</button>
+                <button onclick="setSort('compliance')" id="sort-compliance"
+                    class="sort-btn text-xs font-bold px-3 py-1.5 rounded-lg border border-surface-variant text-on-surface-variant">Compliance
+                    ↓</button>
+                <button onclick="setSort('pending')" id="sort-pending"
+                    class="sort-btn text-xs font-bold px-3 py-1.5 rounded-lg border border-surface-variant text-on-surface-variant">Pending
+                    ↓</button>
+            </div>
+        </div>
+
+        <!-- Skeleton loaders -->
+        <div id="skeletons" class="space-y-4">
+            <div class="school-card p-5">
+                <div class="shimmer h-24 w-full"></div>
+            </div>
+            <div class="school-card p-5">
+                <div class="shimmer h-24 w-full"></div>
+            </div>
+        </div>
+
+        <!-- School cards -->
+        <div id="schoolList" class="space-y-4 hidden"></div>
+
+        <!-- Empty state -->
+        <div id="emptyState" class="hidden text-center py-16">
+            <span class="material-symbols-outlined text-5xl text-outline mb-3 block">search_off</span>
+            <p class="text-on-surface-variant font-semibold">No schools match your search</p>
+            <p class="text-sm text-outline mt-1">Try a different name or city</p>
+        </div>
+
+        <!-- Error state -->
+        <div id="errorState" class="hidden bg-error-container border border-red-100 rounded-2xl p-6 text-center">
+            <span class="material-symbols-outlined text-3xl text-on-error-container mb-2 block">error</span>
+            <p class="text-on-error-container font-semibold text-sm">Failed to load schools</p>
+            <button onclick="loadSchools()" class="mt-3 text-xs font-bold text-on-error-container underline">Try
+                again</button>
+        </div>
+
+    </main>
+
+    <!-- ── BOTTOM NAV ──────────────────────────────────────────── -->
+    <nav
+        class="fixed bottom-0 left-0 w-full flex justify-around items-center py-2 bg-white/90 backdrop-blur-md border-t border-slate-100 shadow-sm z-50 md:hidden">
+        <a href="/admin-dashboard.html" class="flex flex-col items-center text-slate-400 text-[10px] font-bold gap-0.5">
+            <span class="material-symbols-outlined text-xl">dashboard</span>Dashboard
+        </a>
+        <div class="flex flex-col items-center text-primary text-[10px] font-bold gap-0.5">
+            <span class="material-symbols-outlined text-xl"
+                style="font-variation-settings:'FILL' 1,'wght' 600">corporate_fare</span>Schools
+        </div>
+        <a href="#" class="flex flex-col items-center text-slate-400 text-[10px] font-bold gap-0.5">
+            <span class="material-symbols-outlined text-xl">assignment</span>Assessments
+        </a>
+        <button onclick="logout()" class="flex flex-col items-center text-slate-400 text-[10px] font-bold gap-0.5">
+            <span class="material-symbols-outlined text-xl">logout</span>Logout
+        </button>
+    </nav>
+
+    <script>
+        const TARGET = 20;
+        const AV_COLORS = ['av-0', 'av-1', 'av-2', 'av-3', 'av-4'];
+        let allSchools = [];
+        let currentSort = 'alpha';
+
+        // ── Compliance helpers ────────────────────────────────────
+        function calcCompliance(school) {
+            if (!school.totalStudents || school.totalStudents === 0) return 0;
+            // rough: totalAssessments / (students * target activities * target count)
+            // We use a simpler proxy: assessments vs students*target (1 activity baseline)
+            return Math.min(100, Math.round((school.totalAssessments / (school.totalStudents * TARGET)) * 100));
+        }
+
+        function complianceColor(pct) {
+            if (pct >= 75) return { bar: '#006c4a', badge: 'bg-emerald-50 text-emerald-700', label: 'On Track' };
+            if (pct >= 40) return { bar: '#d97706', badge: 'bg-amber-50 text-amber-700', label: 'Attention' };
+            return { bar: '#ba1a1a', badge: 'bg-red-50 text-red-600', label: 'Critical' };
+        }
+
+        // ── Sort ─────────────────────────────────────────────────
+        function setSort(type) {
+            currentSort = type;
+            ['alpha', 'compliance', 'pending'].forEach(t => {
+                const btn = document.getElementById('sort-' + t);
+                btn.classList.toggle('active', t === type);
+            });
+            renderCards(filterSchools(document.getElementById('searchInput').value));
+        }
+
+        function sortSchools(list) {
+            if (currentSort === 'alpha') return [...list].sort((a, b) => a.name.localeCompare(b.name));
+            if (currentSort === 'compliance') return [...list].sort((a, b) => calcCompliance(b) - calcCompliance(a));
+            if (currentSort === 'pending') return [...list].sort((a, b) => b.totalStudents - a.totalStudents);
+            return list;
+        }
+
+        function filterSchools(q) {
+            if (!q.trim()) return allSchools;
+            const lower = q.toLowerCase();
+            return allSchools.filter(s => s.name.toLowerCase().includes(lower) || (s.city || '').toLowerCase().includes(lower));
+        }
+
+        // ── Render ────────────────────────────────────────────────
+        function renderCards(schools) {
+            const sorted = sortSchools(schools);
+            const list = document.getElementById('schoolList');
+            const empty = document.getElementById('emptyState');
+
+            document.getElementById('countLabel').textContent =
+                sorted.length === 1 ? '1 school' : `${sorted.length} schools`;
+
+            if (sorted.length === 0) {
+                list.classList.add('hidden');
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            list.classList.remove('hidden');
+
+            list.innerHTML = sorted.map((school, i) => {
+                const pct = calcCompliance(school);
+                const col = complianceColor(pct);
+                const avCls = AV_COLORS[i % AV_COLORS.length];
+                const ini = school.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+                const delay = (i * 60) + 'ms';
+
+                return `
+      <div class="school-card card-enter" style="animation-delay:${delay}">
+        <!-- Card header -->
+        <div class="p-5 pb-4">
+          <div class="flex items-start justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl ${avCls} flex items-center justify-center text-white font-black text-sm flex-shrink-0">${ini}</div>
+              <div>
+                <h2 class="font-black text-primary text-base leading-tight">${school.name}</h2>
+                <p class="text-xs text-on-surface-variant mt-0.5 flex items-center gap-1">
+                  <span class="material-symbols-outlined text-sm">location_on</span>
+                  ${school.city || '—'}${school.board ? ' · ' + school.board : ''}
+                </p>
+              </div>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full flex-shrink-0 ${col.badge}">${col.label}</span>
+          </div>
+
+          <!-- Stats row -->
+          <div class="grid grid-cols-3 gap-2 mb-4">
+            <div class="stat-pill">
+              <span class="text-xs text-on-surface-variant font-semibold">Students</span>
+              <span class="text-base font-black text-primary">${school.totalStudents.toLocaleString()}</span>
+            </div>
+            <div class="stat-pill">
+              <span class="text-xs text-on-surface-variant font-semibold">Assessments</span>
+              <span class="text-base font-black text-primary">${school.totalAssessments.toLocaleString()}</span>
+            </div>
+            <div class="stat-pill">
+              <span class="text-xs text-on-surface-variant font-semibold">Year</span>
+              <span class="text-sm font-black text-primary">${school.year ? school.year.label : '—'}</span>
+            </div>
+          </div>
+
+          <!-- Compliance bar -->
+          <div class="mb-1.5 flex items-center justify-between">
+            <span class="text-xs font-semibold text-on-surface-variant">Assessment Compliance</span>
+            <span class="text-xs font-black" style="color:${col.bar}">${pct}%</span>
+          </div>
+          <div class="compliance-track mb-4">
+            <div class="compliance-fill" style="width:${pct}%;background:${col.bar}"></div>
+          </div>
+
+          <!-- Action buttons -->
+          <div class="flex gap-2">
+            <button onclick="openSchool(${school.id})"
+              class="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 active:scale-95"
+              style="background:#070235">
+              <span class="material-symbols-outlined text-base">arrow_forward</span>
+              Open Dashboard
+            </button>
+            <button onclick="viewReports(${school.id})"
+              class="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold text-primary border-2 border-surface-variant hover:border-primary/30 transition-colors">
+              <span class="material-symbols-outlined text-base">bar_chart</span>
+              Reports
+            </button>
+          </div>
+        </div>
+
+        <!-- Card footer -->
+        <div class="px-5 py-3 bg-surface-container-low border-t border-surface-variant flex items-center justify-between">
+          <span class="text-xs text-on-surface-variant flex items-center gap-1">
+            <span class="material-symbols-outlined text-sm">calendar_today</span>
+            ${school.year ? school.year.start_date.slice(0, 4) + '–' + school.year.end_date.slice(0, 4) : 'No active year'}
+          </span>
+          <span class="text-xs text-on-surface-variant flex items-center gap-1">
+            <span class="material-symbols-outlined text-sm">group</span>
+            ${school.totalStudents} active students
+          </span>
+        </div>
+      </div>`;
+            }).join('');
+        }
+
+        // ── Navigation ────────────────────────────────────────────
+        function openSchool(schoolId) {
+            const user = getUser();
+            const dest = user && user.role === 'admin'
+                ? `/admin-dashboard.html?schoolId=${schoolId}`
+                : `/staff-dashboard.html?schoolId=${schoolId}`;
+            window.location.href = dest;
+        }
+
+        function viewReports(schoolId) {
+            // Placeholder — hook to reports page when built
+            alert('Reports coming soon for school ' + schoolId);
+        }
+
+        // ── Load ──────────────────────────────────────────────────
+        async function loadSchools() {
+            document.getElementById('skeletons').classList.remove('hidden');
+            document.getElementById('schoolList').classList.add('hidden');
+            document.getElementById('errorState').classList.add('hidden');
+
+            try {
+                allSchools = await api('GET', '/schools');
+                document.getElementById('skeletons').classList.add('hidden');
+                renderCards(allSchools);
+            } catch (err) {
+                console.error(err);
+                document.getElementById('skeletons').classList.add('hidden');
+                document.getElementById('errorState').classList.remove('hidden');
+            }
+        }
+
+        // ── Init ──────────────────────────────────────────────────
+        (async () => {
+            const user = requireLogin();
+            if (!user) return;
+
+            // Welcome header
+            document.getElementById('welcomeName').textContent = `Welcome back, ${user.name.split(' ')[0]}`;
+            document.getElementById('avatarBtn').textContent = user.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+
+            // Search
+            document.getElementById('searchInput').addEventListener('input', e => {
+                renderCards(filterSchools(e.target.value));
+            });
+
+            await loadSchools();
+        })();
+    </script>
+</body>
+
+</html>

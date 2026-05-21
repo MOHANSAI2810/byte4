@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Byte — Grade Overview</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet" />
+  <script src="/js/api.js"></script>
+  <script>tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#070235", "secondary": "#006c4a", "secondary-container": "#82f5c1",
+            "on-secondary-container": "#00714e", "surface-variant": "#e5e1e6",
+            "on-surface-variant": "#47464f", "outline": "#787680", "error": "#ba1a1a",
+            "error-container": "#ffdad6", "on-error-container": "#93000a",
+            "surface-container": "#f1ecf2", "surface-container-low": "#f6f2f7", "background": "#f4f3f8"
+          }, fontFamily: { sans: ["Lexend", "sans-serif"] }
+        }
+      }
+    }</script>
+  <style>
+    * {
+      font-family: 'Lexend', sans-serif
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24
+    }
+
+    body {
+      background: #f4f3f8;
+      min-height: 100vh
+    }
+
+    .dash-header {
+      background: linear-gradient(160deg, #070235 0%, #0f0b4a 50%, #070235 100%);
+      position: relative;
+      overflow: hidden
+    }
+
+    .dash-header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 100% at 100% 0%, rgba(99, 87, 200, .15) 0%, transparent 60%), radial-gradient(ellipse 50% 80% at 0% 100%, rgba(0, 108, 74, .1) 0%, transparent 60%);
+      pointer-events: none
+    }
+
+    .mesh-lines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .04;
+      background-image: repeating-linear-gradient(0deg, #fff 0, #fff 1px, transparent 1px, transparent 40px), repeating-linear-gradient(90deg, #fff 0, #fff 1px, transparent 1px, transparent 40px)
+    }
+
+    .metric-card {
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 16px;
+      backdrop-filter: blur(8px);
+      padding: 16px;
+      transition: background .2s
+    }
+
+    .metric-card:hover {
+      background: rgba(255, 255, 255, .11)
+    }
+
+    .act-card {
+      background: #fff;
+      border-radius: 18px;
+      border: 1.5px solid #e8e5ef;
+      padding: 18px;
+      transition: box-shadow .2s, transform .2s;
+      cursor: pointer
+    }
+
+    .act-card:hover {
+      box-shadow: 0 6px 24px rgba(7, 2, 53, .09);
+      transform: translateY(-2px)
+    }
+
+    .section-row {
+      background: #fff;
+      border-radius: 14px;
+      border: 1.5px solid #e8e5ef;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: box-shadow .15s, border-color .15s;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit
+    }
+
+    .section-row:hover {
+      box-shadow: 0 4px 16px rgba(7, 2, 53, .08);
+      border-color: #c4c1f5
+    }
+
+    .cbar-track {
+      background: #ede9f6;
+      border-radius: 99px;
+      height: 6px;
+      overflow: hidden
+    }
+
+    .cbar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width .8s cubic-bezier(.4, 0, .2, 1)
+    }
+
+    .badge-green {
+      background: #ecfdf5;
+      color: #059669
+    }
+
+    .badge-amber {
+      background: #fffbeb;
+      color: #b45309
+    }
+
+    .badge-red {
+      background: #fef2f2;
+      color: #dc2626
+    }
+
+    .act-library {
+      background: #eef2ff;
+      color: #4338ca
+    }
+
+    .act-games {
+      background: #fef3c7;
+      color: #b45309
+    }
+
+    .act-computers {
+      background: #ecfdf5;
+      color: #059669
+    }
+
+    .act-drawing {
+      background: #fdf2f8;
+      color: #be185d
+    }
+
+    .act-arts {
+      background: #fdf2f8;
+      color: #be185d
+    }
+
+    .act-sports {
+      background: #fff7ed;
+      color: #c2410c
+    }
+
+    .act-other {
+      background: #f1f5f9;
+      color: #475569
+    }
+
+    .act-default {
+      background: #f1f5f9;
+      color: #475569
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: -400px 0
+      }
+
+      100% {
+        background-position: 400px 0
+      }
+    }
+
+    .shimmer {
+      background: linear-gradient(90deg, #ede9f6 25%, #f4f3f8 50%, #ede9f6 75%);
+      background-size: 800px 100%;
+      animation: shimmer 1.4s infinite linear;
+      border-radius: 12px
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .fade-up {
+      animation: fadeUp .3s ease both
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 2, 53, .6);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center
+    }
+
+    .modal-sheet {
+      background: #fff;
+      border-radius: 24px 24px 0 0;
+      width: 100%;
+      max-width: 480px;
+      padding: 24px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp .25s ease
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(40px);
+        opacity: 0
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1
+      }
+    }
+
+    .input-field {
+      width: 100%;
+      border: 1.5px solid #e8e5ef;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-family: 'Lexend', sans-serif;
+      font-weight: 500;
+      outline: none;
+      transition: border-color .15s
+    }
+
+    .input-field:focus {
+      border-color: #070235
+    }
+
+    .btn-primary {
+      background: #070235;
+      color: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      font-weight: 700;
+      font-size: 14px;
+      width: 100%;
+      transition: background .15s
+    }
+
+    .btn-primary:hover {
+      background: #0f0b4a
+    }
+
+    .btn-secondary {
+      background: #f4f3f8;
+      color: #070235;
+      border-radius: 12px;
+      padding: 14px;
+      font-weight: 700;
+      font-size: 14px;
+      width: 100%;
+      transition: background .15s
+    }
+
+    .btn-secondary:hover {
+      background: #e8e5ef
+    }
+
+    .grade-pill {
+      background: #f4f3f8;
+      border: 1.5px solid #e8e5ef;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .15s;
+      text-align: center
+    }
+
+    .grade-pill:hover,
+    .grade-pill.selected {
+      background: #070235;
+      color: #fff;
+      border-color: #070235
+    }
+
+    .section-pill {
+      background: #f4f3f8;
+      border: 1.5px solid #e8e5ef;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .15s;
+      text-align: center
+    }
+
+    .section-pill:hover {
+      background: #e8e5ef
+    }
+
+    .section-pill.exists {
+      background: #ecfdf5;
+      border-color: #059669;
+      color: #059669;
+      cursor: default
+    }
+
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all .15s;
+      border: 1.5px solid transparent
+    }
+
+    .tab-btn.active {
+      background: #070235;
+      color: #fff
+    }
+
+    .tab-btn:not(.active) {
+      color: #47464f;
+      border-color: #e8e5ef
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none
+    }
+  </style>
+</head>
+
+<body class="pb-24">
+
+  <!-- HEADER -->
+  <div class="dash-header px-4 pt-5 pb-8">
+    <div class="mesh-lines"></div>
+    <div class="max-w-2xl mx-auto relative z-10">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-2.5">
+          <button onclick="history.back()"
+            class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+            <span class="material-symbols-outlined text-white text-lg">arrow_back</span>
+          </button>
+          <div>
+            <span class="text-white font-black text-lg tracking-tight leading-none block">Byte</span>
+            <span class="text-indigo-300 text-[10px] font-semibold leading-none" id="schoolName">Loading…</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <!-- Add Activity button (admin only) -->
+          <button id="addActivityBtn" onclick="openModal('activity')"
+            class="hidden flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors border border-white/20">
+            <span class="material-symbols-outlined text-sm">add</span>Activity
+          </button>
+          <!-- Add Section button -->
+          <button onclick="openModal('section')"
+            class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors border border-white/20">
+            <span class="material-symbols-outlined text-sm">add</span>Section
+          </button>
+        </div>
+      </div>
+
+      <!-- Title -->
+      <div class="mb-5">
+        <h1 class="text-white text-2xl font-black" id="pageTitle">Grade Overview</h1>
+        <p class="text-indigo-300/70 text-sm mt-0.5" id="yearLabel">Academic Year</p>
+      </div>
+
+      <!-- Metric cards -->
+      <div class="grid grid-cols-3 gap-2.5" id="metricGrid">
+        <div class="metric-card">
+          <div class="shimmer h-12"></div>
+        </div>
+        <div class="metric-card">
+          <div class="shimmer h-12"></div>
+        </div>
+        <div class="metric-card">
+          <div class="shimmer h-12"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main class="max-w-2xl mx-auto px-4 -mt-2 space-y-6">
+
+    <!-- Activity compliance cards -->
+    <section class="fade-up" style="animation-delay:100ms">
+      <div class="flex items-center justify-between mb-3">
+        <p class="text-xs font-black text-on-surface-variant uppercase tracking-widest">Activities</p>
+        <span class="text-xs text-outline" id="activityCount"></span>
+      </div>
+      <div class="grid grid-cols-2 gap-3" id="activityGrid">
+        <div class="act-card">
+          <div class="shimmer h-20"></div>
+        </div>
+        <div class="act-card">
+          <div class="shimmer h-20"></div>
+        </div>
+        <div class="act-card">
+          <div class="shimmer h-20"></div>
+        </div>
+        <div class="act-card">
+          <div class="shimmer h-20"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sections list -->
+    <section class="fade-up" style="animation-delay:200ms">
+      <div class="flex items-center justify-between mb-3">
+        <p class="text-xs font-black text-on-surface-variant uppercase tracking-widest">Sections</p>
+        <span class="text-xs font-bold text-on-surface-variant" id="sectionCount"></span>
+      </div>
+      <div class="space-y-2.5" id="sectionList">
+        <div class="section-row">
+          <div class="shimmer h-10 w-full"></div>
+        </div>
+        <div class="section-row">
+          <div class="shimmer h-10 w-full"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══ ADD SECTION MODAL ══════════════════════════════════════ -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="closeModalOutside(event)">
+    <div class="modal-sheet">
+
+      <!-- Tab switcher (admin sees both, staff sees only section) -->
+      <div class="flex gap-2 mb-5" id="modalTabs">
+        <button class="tab-btn active" id="tabSection" onclick="switchTab('section')">Add Section</button>
+        <button class="tab-btn" id="tabActivity" onclick="switchTab('activity')" style="display:none">Add
+          Activity</button>
+      </div>
+
+      <!-- SECTION TAB -->
+      <div id="panelSection">
+        <p class="text-xs font-black text-on-surface-variant uppercase tracking-widest mb-3">Select Grade</p>
+        <div class="grid grid-cols-4 gap-2 mb-5" id="gradePillGrid">
+          <!-- populated by JS -->
+        </div>
+
+        <div id="sectionAddArea" class="hidden">
+          <p class="text-xs font-black text-on-surface-variant uppercase tracking-widest mb-3">
+            Sections — <span id="selectedGradeLabel"></span>
+          </p>
+          <!-- existing sections shown as green pills, missing ones as clickable -->
+          <div class="flex flex-wrap gap-2 mb-4" id="sectionPillGrid"></div>
+
+          <div id="customSectionRow" class="flex gap-2 mt-3">
+            <input id="customSectionInput" class="input-field flex-1" placeholder="Custom label (e.g. F)"
+              maxlength="3" />
+            <button onclick="addCustomSection()"
+              class="bg-primary text-white font-bold text-sm px-4 rounded-xl hover:bg-indigo-900 transition-colors">Add</button>
+          </div>
+        </div>
+
+        <p id="sectionMsg" class="text-xs text-center text-on-surface-variant mt-3 hidden"></p>
+      </div>
+
+      <!-- ACTIVITY TAB -->
+      <div id="panelActivity" class="hidden">
+        <p class="text-sm font-bold text-primary mb-1">Activity Name</p>
+        <input id="activityNameInput" class="input-field mb-2" placeholder="e.g. Arts, Sports, Music…" maxlength="40" />
+        <p class="text-xs text-on-surface-variant mb-4">This activity will be added to all grades in the school.</p>
+
+        <!-- Quick-pick buttons -->
+        <div class="flex flex-wrap gap-2 mb-4" id="quickActivities"></div>
+
+        <button onclick="submitActivity()" class="btn-primary">Add Activity</button>
+        <p id="activityMsg" class="text-xs text-center text-on-surface-variant mt-2 hidden"></p>
+      </div>
+
+      <button onclick="closeModal()" class="btn-secondary mt-3">Cancel</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav
+    class="fixed bottom-0 left-0 w-full flex justify-around items-center py-2 bg-white/90 backdrop-blur-md border-t border-slate-100 shadow-sm z-50">
+    <a href="/school-select.html" class="flex flex-col items-center text-slate-400 text-[10px] font-bold gap-0.5">
+      <span class="material-symbols-outlined text-xl">corporate_fare</span>Schools
+    </a>
+    <a href="/admin-dashboard.html" class="flex flex-col items-center text-slate-400 text-[10px] font-bold gap-0.5">
+      <span class="material-symbols-outlined text-xl">dashboard</span>Dashboard
+    </a>
+    <button onclick="logout()" class="flex flex-col items-center text-slate-400 text-[10px] font-bold gap-0.5">
+      <span class="material-symbols-outlined text-xl">logout</span>Logout
+    </button>
+  </nav>
+
+  <script>
+    const ACTIVITY_META = {
+      Library: { icon: 'auto_stories', cls: 'act-library' },
+      Games: { icon: 'sports_esports', cls: 'act-games' },
+      Computers: { icon: 'computer', cls: 'act-computers' },
+      Drawing: { icon: 'palette', cls: 'act-drawing' },
+      Arts: { icon: 'brush', cls: 'act-arts' },
+      Sports: { icon: 'sports_soccer', cls: 'act-sports' },
+      Music: { icon: 'music_note', cls: 'act-library' },
+      Dance: { icon: 'self_improvement', cls: 'act-arts' },
+      Science: { icon: 'science', cls: 'act-computers' },
+    };
+
+    const QUICK_ACTIVITIES = ['Arts', 'Sports', 'Music', 'Dance', 'Science', 'Other'];
+    const SECTION_LABELS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+    let schoolId, gradeId, gradeLabelText, currentUser;
+    let allSections = [], allActivities = [];
+    let selectedGradeForSection = null;
+    let gradesCache = []; // for the grade picker
+
+    function getParams() {
+      const p = new URLSearchParams(location.search);
+      schoolId = p.get('schoolId');
+      gradeId = p.get('gradeId');
+      gradeLabelText = p.get('gradeLabel') || 'Grade';
+    }
+
+    function complianceMeta(pct) {
+      if (pct >= 75) return { bar: '#006c4a', badge: 'badge-green', label: 'On Track', ring: '#006c4a' };
+      if (pct >= 40) return { bar: '#d97706', badge: 'badge-amber', label: 'Attention', ring: '#d97706' };
+      return { bar: '#ba1a1a', badge: 'badge-red', label: 'Critical', ring: '#dc2626' };
+    }
+
+    // ── Render ─────────────────────────────────────────────────
+    function renderMetrics(sections, activities) {
+      const totalStudents = sections.reduce((s, sec) => s + sec.studentCount, 0);
+      const sectionCount = sections.length;
+      const actCount = activities.length;
+
+      document.getElementById('metricGrid').innerHTML = `
+        <div class="metric-card">
+          <p class="text-indigo-300 text-[10px] font-bold uppercase tracking-wider mb-1">Sections</p>
+          <p class="text-white text-xl font-black">${sectionCount}</p>
+        </div>
+        <div class="metric-card">
+          <p class="text-indigo-300 text-[10px] font-bold uppercase tracking-wider mb-1">Students</p>
+          <p class="text-white text-xl font-black">${totalStudents}</p>
+        </div>
+        <div class="metric-card">
+          <p class="text-indigo-300 text-[10px] font-bold uppercase tracking-wider mb-1">Activities</p>
+          <p class="text-white text-xl font-black">${actCount}</p>
+        </div>`;
+    }
+
+    function renderActivities(sections, activities) {
+      document.getElementById('activityCount').textContent = `${activities.length} activit${activities.length === 1 ? 'y' : 'ies'}`;
+
+      document.getElementById('activityGrid').innerHTML = activities.map(act => {
+        const pcts = sections.map(sec => sec.activityCompliance?.[act.name] ?? 0);
+        const avgPct = pcts.length ? Math.round(pcts.reduce((s, n) => s + n, 0) / pcts.length) : 0;
+        const meta = complianceMeta(avgPct);
+        const am = ACTIVITY_META[act.name] || { icon: 'star', cls: 'act-default' };
+        return `
+          <div class="act-card">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center ${am.cls}">
+                <span class="material-symbols-outlined text-lg">${am.icon}</span>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${meta.badge}">${meta.label}</span>
+            </div>
+            <p class="text-sm font-black text-primary leading-tight">${act.name}</p>
+            <p class="text-[10px] text-on-surface-variant mt-0.5 mb-2">${sections.length} section${sections.length !== 1 ? 's' : ''}</p>
+            <div class="cbar-track">
+              <div class="cbar-fill" style="width:${avgPct}%;background:${meta.bar}"></div>
+            </div>
+            <p class="text-[10px] font-bold mt-1" style="color:${meta.bar}">${avgPct}% compliance</p>
+          </div>`;
+      }).join('');
+    }
+
+    function renderSections(sections, activities) {
+      document.getElementById('sectionCount').textContent = `${sections.length} section${sections.length !== 1 ? 's' : ''}`;
+      allSections = sections;
+
+      if (!sections.length) {
+        document.getElementById('sectionList').innerHTML = `
+          <div class="text-center py-10 text-on-surface-variant">
+            <span class="material-symbols-outlined text-4xl mb-2 block">folder_open</span>
+            <p class="text-sm font-bold">No sections yet</p>
+            <p class="text-xs mt-1">Tap <strong>+ Section</strong> above to add one</p>
+          </div>`;
+        return;
+      }
+
+      document.getElementById('sectionList').innerHTML = sections.map(sec => {
+        // Overall avg compliance across all activities
+        const pcts = Object.values(sec.activityCompliance || {});
+        const avgPct = pcts.length ? Math.round(pcts.reduce((s, n) => s + n, 0) / pcts.length) : 0;
+        const meta = complianceMeta(avgPct);
+
+        const actBadges = activities.slice(0, 4).map(act => {
+          const pct = sec.activityCompliance?.[act.name] ?? 0;
+          const am = ACTIVITY_META[act.name] || { icon: 'star', cls: 'act-default' };
+          return `<div class="w-6 h-6 rounded-lg flex items-center justify-center ${am.cls}" title="${act.name}: ${pct}%">
+            <span class="material-symbols-outlined" style="font-size:13px">${am.icon}</span>
+          </div>`;
+        }).join('');
+
+        const url = `/section-detail.html?schoolId=${schoolId}&gradeId=${gradeId}&sectionId=${sec.id}&gradeLabel=${encodeURIComponent(gradeLabelText)}&sectionLabel=${encodeURIComponent(sec.label)}`;
+
+        return `
+          <a href="${url}" class="section-row">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <span class="text-primary font-black text-sm">${sec.label}</span>
+              </div>
+              <div class="min-w-0">
+                <p class="font-bold text-primary text-sm">Section ${sec.label}</p>
+                <p class="text-[10px] text-on-surface-variant">${sec.studentCount} students</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <div class="flex gap-1">${actBadges}</div>
+              <span class="text-xs font-black px-2 py-0.5 rounded-full ${meta.badge}">${avgPct}%</span>
+              <span class="material-symbols-outlined text-outline text-lg">chevron_right</span>
+            </div>
+          </a>`;
+      }).join('');
+    }
+
+    // ── Modal ──────────────────────────────────────────────────
+    function openModal(tab) {
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      buildGradePills();
+      buildQuickActivities();
+      switchTab(tab || 'section');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+      selectedGradeForSection = null;
+      document.getElementById('sectionAddArea').classList.add('hidden');
+      document.getElementById('activityNameInput').value = '';
+      document.getElementById('activityMsg').classList.add('hidden');
+      document.getElementById('sectionMsg').classList.add('hidden');
+      document.querySelectorAll('.grade-pill').forEach(p => p.classList.remove('selected'));
+    }
+
+    function closeModalOutside(e) {
+      if (e.target === document.getElementById('modalBackdrop')) closeModal();
+    }
+
+    function switchTab(tab) {
+      document.getElementById('panelSection').classList.toggle('hidden', tab !== 'section');
+      document.getElementById('panelActivity').classList.toggle('hidden', tab !== 'activity');
+      document.getElementById('tabSection').classList.toggle('active', tab === 'section');
+      document.getElementById('tabActivity').classList.toggle('active', tab === 'activity');
+    }
+
+    // ── Grade pills for section picker ────────────────────────
+    async function buildGradePills() {
+      const grid = document.getElementById('gradePillGrid');
+      if (!gradesCache.length) {
+        grid.innerHTML = `<div class="col-span-4 text-xs text-on-surface-variant">Loading grades…</div>`;
+        try {
+          const data = await api('GET', `/schools/${schoolId}/grades`);
+          gradesCache = data.grades || [];
+
+          // Also add grade numbers 3–9 that don't exist yet
+        } catch (e) { console.error(e); }
+      }
+
+      // Show grades 3–9 — existing ones and any missing
+      const existingNums = new Set(gradesCache.map(g => g.grade_number));
+      const allGradeNums = [3, 4, 5, 6, 7, 8, 9];
+
+      grid.innerHTML = allGradeNums.map(num => {
+        const existing = gradesCache.find(g => g.grade_number === num);
+        return `
+          <div class="grade-pill${existing ? '' : ' new-grade'}" 
+               data-grade-id="${existing?.id || ''}" 
+               data-grade-num="${num}"
+               data-grade-label="Grade ${num}"
+               onclick="selectGradeForSection(this)">
+            ${num}${existing ? '' : ' <span style="font-size:9px;opacity:.6">+</span>'}
+          </div>`;
+      }).join('');
+
+      // If currently on a specific grade page, pre-select it
+      if (gradeId) {
+        const pill = grid.querySelector(`[data-grade-id="${gradeId}"]`);
+        if (pill) pill.click();
+      }
+    }
+
+    async function selectGradeForSection(pill) {
+      document.querySelectorAll('.grade-pill').forEach(p => p.classList.remove('selected'));
+      pill.classList.add('selected');
+
+      const gId = pill.dataset.gradeId;
+      const gNum = pill.dataset.gradeNum;
+      const gLabel = pill.dataset.gradeLabel;
+
+      document.getElementById('selectedGradeLabel').textContent = gLabel;
+      document.getElementById('sectionAddArea').classList.remove('hidden');
+
+      const pillGrid = document.getElementById('sectionPillGrid');
+      pillGrid.innerHTML = `<div class="text-xs text-on-surface-variant">Loading…</div>`;
+
+      let existingSections = [];
+      if (gId) {
+        try {
+          const data = await api('GET', `/schools/${schoolId}/grades/${gId}/sections`);
+          existingSections = (data.sections || []).map(s => s.label.toUpperCase());
+          selectedGradeForSection = { id: gId, num: gNum, label: gLabel };
+        } catch (e) { console.error(e); }
+      } else {
+        // Grade doesn't exist yet
+        selectedGradeForSection = { id: null, num: gNum, label: gLabel };
+      }
+
+      pillGrid.innerHTML = SECTION_LABELS.map(lbl => {
+        const exists = existingSections.includes(lbl);
+        return `
+          <div class="section-pill${exists ? ' exists' : ''}" 
+               data-label="${lbl}"
+               ${exists ? 'title="Already exists"' : `onclick="addSection('${lbl}')"`}>
+            ${lbl} ${exists ? '<span class="material-symbols-outlined" style="font-size:12px;vertical-align:middle">check</span>' : ''}
+          </div>`;
+      }).join('');
+    }
+
+    async function addSection(label) {
+      if (!selectedGradeForSection) return;
+      const msg = document.getElementById('sectionMsg');
+
+      try {
+        let gId = selectedGradeForSection.id;
+
+        // If grade doesn't exist, create it first
+        if (!gId) {
+          const newGrade = await api('POST', `/schools/${schoolId}/grades`, { grade_number: parseInt(selectedGradeForSection.num) });
+          gId = newGrade.id;
+          selectedGradeForSection.id = gId;
+          gradesCache.push(newGrade);
+          // Update pill
+          const pill = document.querySelector(`.grade-pill[data-grade-num="${selectedGradeForSection.num}"]`);
+          if (pill) { pill.dataset.gradeId = gId; pill.innerHTML = selectedGradeForSection.num; }
+        }
+
+        await api('POST', `/schools/${schoolId}/grades/${gId}/sections`, { label });
+
+        showMsg(msg, `✅ Section ${label} added to ${selectedGradeForSection.label}!`, 'text-green-600');
+
+        // Refresh pills
+        selectGradeForSection(document.querySelector('.grade-pill.selected'));
+
+        // If we're on this grade's page, refresh
+        if (gId === gradeId) await loadData();
+
+      } catch (err) {
+        showMsg(msg, err.message || 'Failed to add section', 'text-red-500');
+      }
+    }
+
+    async function addCustomSection() {
+      const val = document.getElementById('customSectionInput').value.trim().toUpperCase();
+      if (!val) return;
+      document.getElementById('customSectionInput').value = '';
+      await addSection(val);
+    }
+
+    // ── Activity ──────────────────────────────────────────────
+    function buildQuickActivities() {
+      const existing = new Set(allActivities.map(a => a.name));
+      document.getElementById('quickActivities').innerHTML = QUICK_ACTIVITIES.map(name => {
+        const already = existing.has(name);
+        return `
+          <button class="section-pill${already ? ' exists' : ''}"
+                  ${already ? 'title="Already added"' : `onclick="document.getElementById('activityNameInput').value='${name}'"`}>
+            ${name} ${already ? '<span class="material-symbols-outlined" style="font-size:12px;vertical-align:middle">check</span>' : ''}
+          </button>`;
+      }).join('');
+    }
+
+    async function submitActivity() {
+      const name = document.getElementById('activityNameInput').value.trim();
+      const msg = document.getElementById('activityMsg');
+      if (!name) { showMsg(msg, 'Please enter an activity name', 'text-red-500'); return; }
+
+      try {
+        const newAct = await api('POST', `/schools/${schoolId}/activities`, { name });
+        showMsg(msg, `✅ ${newAct.name} added successfully!`, 'text-green-600');
+        document.getElementById('activityNameInput').value = '';
+        await loadData();
+        buildQuickActivities();
+      } catch (err) {
+        showMsg(msg, err.message || 'Failed to add activity', 'text-red-500');
+      }
+    }
+
+    function showMsg(el, text, cls) {
+      el.textContent = text;
+      el.className = `text-xs text-center mt-2 ${cls}`;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 4000);
+    }
+
+    // ── Data load ─────────────────────────────────────────────
+    async function loadData() {
+      const data = await api('GET', `/schools/${schoolId}/grades/${gradeId}/sections`);
+      allActivities = data.activities || [];
+      renderMetrics(data.sections, data.activities);
+      renderActivities(data.sections, data.activities);
+      renderSections(data.sections, data.activities);
+    }
+
+    // ── Init ──────────────────────────────────────────────────
+    (async () => {
+      getParams();
+      currentUser = requireLogin();
+      if (!currentUser) return;
+
+      document.getElementById('pageTitle').textContent = gradeLabelText;
+
+      // Show admin-only buttons
+      if (currentUser.role === 'admin') {
+        document.getElementById('addActivityBtn').classList.remove('hidden');
+        document.getElementById('tabActivity').style.display = '';
+      }
+
+      try {
+        // Get school name
+        const schools = await api('GET', '/schools');
+        const school = schools.find(s => s.id == schoolId);
+        if (school) {
+          document.getElementById('schoolName').textContent = school.name;
+          if (school.year) document.getElementById('yearLabel').textContent = `Academic Year ${school.year.label}`;
+        }
+
+        await loadData();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('sectionList').innerHTML = `<p class="text-red-500 text-sm text-center py-6">Failed to load data</p>`;
+      }
+    })();
+  </script>
+</body>
+
+</html>

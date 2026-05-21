@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>Byte — Student Detail</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet" />
+  <script src="/js/api.js"></script>
+  <script
+    id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "primary": "#070235", "secondary": "#006c4a", "on-secondary": "#ffffff", "secondary-container": "#82f5c1", "on-secondary-container": "#00714e", "surface-variant": "#e5e1e6", "on-surface-variant": "#47464f", "error": "#ba1a1a", "surface-container-high": "#ebe7ec", "surface-bright": "#fcf8fd", "tertiary-container": "#371a00", "tertiary": "#160700", "surface-container-highest": "#e5e1e6", "inverse-primary": "#c4c1fb", "on-tertiary-container": "#ae7f59", "on-surface": "#1c1b1f", "outline": "#787680", "outline-variant": "#c8c5d0", "primary-fixed": "#e3dfff", "on-primary": "#ffffff", "surface-container": "#f1ecf2", "on-error": "#ffffff", "on-primary-fixed-variant": "#444173", "background": "#fcf8fd", "on-primary-fixed": "#181445", "surface-container-low": "#f6f2f7", "tertiary-fixed": "#ffdcc2", "on-tertiary": "#ffffff", "secondary-fixed": "#85f8c4", "primary-fixed-dim": "#c4c1fb", "primary-container": "#1e1b4b", "surface": "#fcf8fd", "error-container": "#ffdad6", "tertiary-fixed-dim": "#f1bc91", "on-secondary-container": "#00714e", "on-tertiary-fixed": "#2e1500", "on-primary-container": "#8683ba", "on-tertiary-fixed-variant": "#633e1e", "secondary-container": "#82f5c1", "surface-dim": "#dcd9de", "on-error-container": "#93000a" }, fontFamily: { "title-lg": ["Lexend"], "label-bold": ["Lexend"], "display-md": ["Lexend"], "display-lg": ["Lexend"], "body-sm": ["Lexend"], "body-reg": ["Lexend"] }, fontSize: { "title-lg": ["20px", { lineHeight: "1.4", fontWeight: "600" }], "label-bold": ["12px", { lineHeight: "1", letterSpacing: "0.05em", fontWeight: "600" }], "display-md": ["24px", { lineHeight: "1.2", letterSpacing: "-0.01em", fontWeight: "700" }], "display-lg": ["32px", { lineHeight: "1.2", letterSpacing: "-0.02em", fontWeight: "700" }], "body-sm": ["14px", { lineHeight: "1.5", fontWeight: "400" }], "body-reg": ["16px", { lineHeight: "1.6", fontWeight: "400" }] } } } }</script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24
+    }
+
+    body {
+      background-color: #f8f8f8;
+      font-family: 'Lexend', sans-serif;
+      min-height: 100vh
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .fade-in {
+      animation: fadeSlideIn 0.3s ease both
+    }
+
+    .card-fade {
+      animation: fadeSlideIn 0.28s ease both
+    }
+
+    .card-fade:nth-child(1) {
+      animation-delay: 0.04s
+    }
+
+    .card-fade:nth-child(2) {
+      animation-delay: 0.08s
+    }
+
+    .card-fade:nth-child(3) {
+      animation-delay: 0.12s
+    }
+
+    .card-fade:nth-child(4) {
+      animation-delay: 0.16s
+    }
+
+    .card-fade:nth-child(n+5) {
+      animation-delay: 0.20s
+    }
+  </style>
+</head>
+
+<body class="font-body-reg text-on-surface bg-background min-h-screen pb-24">
+
+  <div id="nav"></div>
+
+  <main class="max-w-3xl mx-auto px-4 md:px-6 pt-8">
+
+    <!-- Breadcrumb -->
+    <nav class="flex items-center gap-1 mb-6 flex-wrap" id="breadcrumb">
+      <span class="font-label-bold text-label-bold text-on-surface-variant animate-pulse">Loading…</span>
+    </nav>
+
+    <!-- Student Hero Card -->
+    <div class="bg-white rounded-2xl border border-surface-container shadow-sm p-6 mb-6 fade-in" id="studentCard">
+      <div class="animate-pulse space-y-3">
+        <div class="h-6 bg-surface-container rounded w-48"></div>
+        <div class="h-4 bg-surface-container rounded w-32"></div>
+        <div class="h-16 bg-surface-container-low rounded mt-4"></div>
+      </div>
+    </div>
+
+    <!-- Activity breakdown cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6" id="activityCards">
+      <div class="bg-white rounded-2xl border border-surface-container animate-pulse h-28"></div>
+      <div class="bg-white rounded-2xl border border-surface-container animate-pulse h-28"></div>
+      <div class="bg-white rounded-2xl border border-surface-container animate-pulse h-28"></div>
+      <div class="bg-white rounded-2xl border border-surface-container animate-pulse h-28"></div>
+    </div>
+
+    <!-- Assessment History -->
+    <div class="flex items-center justify-between mb-4">
+      <p class="font-label-bold text-label-bold text-on-surface-variant uppercase tracking-widest">Assessment History
+      </p>
+      <span id="historyCount" class="font-label-bold text-label-bold text-on-surface-variant"></span>
+    </div>
+
+    <!-- Filter row -->
+    <div class="flex gap-3 mb-4 flex-wrap" id="filterRow" style="display:none!important">
+    </div>
+
+    <div class="flex gap-3 mb-5 flex-wrap">
+      <div class="relative">
+        <select id="actFilter"
+          class="appearance-none pl-3 pr-8 py-2 border border-outline-variant rounded-xl text-body-sm focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none bg-white transition-all cursor-pointer">
+          <option value="all">All Activities</option>
+        </select>
+        <span
+          class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-base">expand_more</span>
+      </div>
+      <div class="relative">
+        <select id="scoreFilter"
+          class="appearance-none pl-3 pr-8 py-2 border border-outline-variant rounded-xl text-body-sm focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none bg-white transition-all cursor-pointer">
+          <option value="all">All Scores</option>
+          <option value="0">Score: 0</option>
+          <option value="25">Score: 25</option>
+          <option value="50">Score: 50</option>
+          <option value="75">Score: 75</option>
+          <option value="100">Score: 100</option>
+        </select>
+        <span
+          class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-base">expand_more</span>
+      </div>
+    </div>
+
+    <div class="space-y-3" id="historyList">
+      <div class="bg-white rounded-2xl border border-surface-container p-4 animate-pulse h-20"></div>
+      <div class="bg-white rounded-2xl border border-surface-container p-4 animate-pulse h-20"></div>
+      <div class="bg-white rounded-2xl border border-surface-container p-4 animate-pulse h-20"></div>
+    </div>
+
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav
+    class="fixed bottom-0 left-0 w-full flex justify-around items-center py-2 bg-white/80 backdrop-blur-md md:hidden z-50 border-t border-slate-100 shadow-sm">
+    <a href="/admin-dashboard.html"
+      class="flex flex-col items-center text-slate-400 font-lexend text-[10px] font-bold hover:text-indigo-700 transition-transform active:scale-90">
+      <span class="material-symbols-outlined">dashboard</span><span>Dashboard</span>
+    </a>
+    <div class="flex flex-col items-center text-indigo-900 font-bold text-[10px]">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">person</span><span>Student</span>
+    </div>
+  </nav>
+
+  <script>
+    const ACTIVITY_ICONS = { Library: 'auto_stories', Games: 'sports_esports', Computers: 'computer', Drawing: 'palette' };
+    const SCORE_STYLES = {
+      0: { badge: 'bg-error-container text-on-error-container', dot: 'bg-error' },
+      25: { badge: 'bg-tertiary-fixed text-on-tertiary-fixed-variant', dot: 'bg-amber-500' },
+      50: { badge: 'bg-tertiary-fixed text-on-tertiary-fixed-variant', dot: 'bg-yellow-400' },
+      75: { badge: 'bg-primary-fixed text-on-primary-fixed-variant', dot: 'bg-indigo-400' },
+      100: { badge: 'bg-secondary-container text-on-secondary-container', dot: 'bg-secondary' },
+    };
+    const TARGET = 20;
+
+    let allAssessments = [];
+    let activities = [];
+
+    (async () => {
+      const user = requireLogin('admin');
+      if (!user) return;
+      document.getElementById('nav').innerHTML = renderNav('admin');
+
+      const params = new URLSearchParams(location.search);
+      const studentId = params.get('studentId');
+      const schoolId = params.get('schoolId');
+      const gradeId = params.get('gradeId');
+      const sectionId = params.get('sectionId');
+
+      try {
+        const { student, assessments, activities: acts, actCounts } = await api('GET', `/assessments/students/${studentId}`);
+        allAssessments = assessments;
+        activities = acts;
+
+        /* breadcrumb */
+        document.getElementById('breadcrumb').innerHTML = `
+      <a class="font-label-bold text-label-bold text-on-surface-variant hover:text-primary transition-colors" href="/admin-dashboard.html">Dashboard</a>
+      <span class="material-symbols-outlined text-outline" style="font-size:16px">chevron_right</span>
+      <a class="font-label-bold text-label-bold text-on-surface-variant hover:text-primary transition-colors" href="/section-detail.html?schoolId=${schoolId}&gradeId=${gradeId}&sectionId=${sectionId}">Section ${sectionId}</a>
+      <span class="material-symbols-outlined text-outline" style="font-size:16px">chevron_right</span>
+      <span class="font-label-bold text-label-bold text-primary">${student.name}</span>`;
+
+        /* student hero card */
+        const totalPct = Math.round((assessments.length / (activities.length * TARGET)) * 100);
+        const totCls = complianceClass(totalPct);
+        const av = ['bg-primary-fixed text-on-primary-fixed', 'bg-tertiary-fixed text-on-tertiary-fixed', 'bg-secondary-fixed text-on-secondary-fixed'];
+        const avCls = av[student.id % av.length] || av[0];
+
+        document.getElementById('studentCard').innerHTML = `
+      <div class="flex items-start gap-4">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center font-black text-lg flex-shrink-0 ${avCls}">
+          ${initials(student.name)}
+        </div>
+        <div class="flex-1 min-w-0">
+          <h1 class="font-display-md text-display-md text-primary leading-tight">${student.name}</h1>
+          <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+            Roll ${student.roll_number} · ${student.grade_label} · Section ${student.section_label}
+          </p>
+        </div>
+        <div class="text-right flex-shrink-0">
+          <p class="font-display-lg text-display-lg text-primary leading-none">${assessments.length}</p>
+          <p class="font-label-bold text-label-bold text-on-surface-variant mt-0.5">assessments</p>
+          <span class="inline-block mt-2 font-label-bold text-label-bold px-3 py-1 rounded-full ${totCls.badge}">${totCls.label}</span>
+        </div>
+      </div>
+      <div class="mt-5 pt-4 border-t border-surface-container">
+        <div class="flex justify-between items-center mb-1.5">
+          <span class="font-label-bold text-label-bold text-on-surface-variant">Overall Progress</span>
+          <span class="font-label-bold text-label-bold ${totCls.text}">${totalPct}%</span>
+        </div>
+        <div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+          <div class="${totCls.bar} h-full rounded-full transition-all duration-700" style="width:${Math.min(totalPct, 100)}%"></div>
+        </div>
+      </div>`;
+
+        /* activity breakdown cards */
+        document.getElementById('activityCards').innerHTML = activities.map((act, i) => {
+          const n = actCounts[act.name] || 0;
+          const pct = Math.round(n / TARGET * 100);
+          const cls = complianceClass(pct);
+          const icon = ACTIVITY_ICONS[act.name] || 'star';
+          return `
+        <div class="bg-white p-4 rounded-2xl border border-surface-container shadow-sm flex flex-col gap-2 card-fade">
+          <div class="flex justify-between items-start">
+            <div class="p-1.5 bg-indigo-50 rounded-lg">
+              <span class="material-symbols-outlined text-primary" style="font-size:18px">${icon}</span>
+            </div>
+            <span class="font-label-bold text-label-bold px-2 py-0.5 rounded-full text-[10px] ${cls.badge}">${cls.label}</span>
+          </div>
+          <div>
+            <p class="font-label-bold text-label-bold text-on-surface-variant" style="font-size:10px">${act.name.toUpperCase()}</p>
+            <p class="font-display-md text-display-md text-primary mt-0.5">${n}<span class="font-body-sm text-body-sm text-on-surface-variant">/${TARGET}</span></p>
+          </div>
+          <div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+            <div class="${cls.bar} h-full rounded-full" style="width:${Math.min(pct, 100)}%"></div>
+          </div>
+        </div>`;
+        }).join('');
+
+        /* populate activity filter */
+        const actSel = document.getElementById('actFilter');
+        activities.forEach(act => {
+          const opt = document.createElement('option');
+          opt.value = act.name;
+          opt.textContent = act.name;
+          actSel.appendChild(opt);
+        });
+
+        actSel.addEventListener('change', renderHistory);
+        document.getElementById('scoreFilter').addEventListener('change', renderHistory);
+
+        renderHistory();
+
+      } catch (err) {
+        console.error(err);
+        document.getElementById('studentCard').innerHTML =
+          `<div class="flex items-center gap-3 text-error p-2">
+        <span class="material-symbols-outlined">error</span>
+        <span class="font-body-sm">Failed to load student data.</span>
+       </div>`;
+      }
+    })();
+
+    function renderHistory() {
+      const actF = document.getElementById('actFilter').value;
+      const scoreF = document.getElementById('scoreFilter').value;
+
+      let list = allAssessments.filter(a => {
+        const actMatch = actF === 'all' || a.activity_name === actF;
+        const scoreMatch = scoreF === 'all' || String(a.score) === scoreF;
+        return actMatch && scoreMatch;
+      });
+
+      document.getElementById('historyCount').textContent =
+        `${list.length} record${list.length !== 1 ? 's' : ''}`;
+
+      if (!list.length) {
+        document.getElementById('historyList').innerHTML = `
+      <div class="bg-white rounded-2xl border border-surface-container p-10 text-center">
+        <span class="material-symbols-outlined text-4xl text-outline block mb-2">assignment</span>
+        <span class="font-body-sm text-on-surface-variant">No assessments match this filter</span>
+      </div>`;
+        return;
+      }
+
+      document.getElementById('historyList').innerHTML = list.map((a, i) => {
+        const ss = SCORE_STYLES[a.score] || SCORE_STYLES[0];
+        const icon = ACTIVITY_ICONS[a.activity_name] || 'star';
+        const delay = `animation-delay:${Math.min(i * 0.04, 0.3)}s`;
+        return `
+      <div class="bg-white rounded-2xl border border-surface-container p-4 fade-in" style="${delay}">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3 flex-1 min-w-0">
+            <div class="p-1.5 bg-indigo-50 rounded-lg flex-shrink-0">
+              <span class="material-symbols-outlined text-primary" style="font-size:18px">${icon}</span>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-label-bold text-label-bold px-2.5 py-1 rounded-full ${ss.badge}">${a.score}</span>
+                <span class="font-body-sm font-semibold text-primary">${a.activity_name}</span>
+              </div>
+              ${a.comment ? `<p class="font-body-sm text-on-surface-variant mt-1.5 leading-relaxed">${a.comment}</p>` : ''}
+            </div>
+          </div>
+          <div class="text-right flex-shrink-0">
+            <p class="font-label-bold text-label-bold text-on-surface-variant">Week ${a.week_number}</p>
+            <p class="font-label-bold text-label-bold text-on-surface-variant mt-0.5">${a.assessed_date}</p>
+            <p class="font-label-bold text-label-bold text-on-surface-variant mt-0.5">${a.staff_name}</p>
+          </div>
+        </div>
+      </div>`;
+      }).join('');
+    }
+  </script>
+</body>
+
+</html>

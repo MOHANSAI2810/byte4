@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Byte — Login</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="/js/api.js"></script>
+<script>tailwind.config={theme:{extend:{colors:{"primary":"#070235","secondary":"#006c4a","on-secondary":"#ffffff","secondary-container":"#82f5c1","on-secondary-container":"#00714e","surface-container":"#f1ecf2","on-surface-variant":"#47464f","outline":"#787680","outline-variant":"#c8c5d0","error":"#ba1a1a","error-container":"#ffdad6","on-error-container":"#93000a"},fontFamily:{sans:["Lexend","sans-serif"]}}}}</script>
+<style>body{font-family:'Lexend',sans-serif;background:#1e1b4b;min-height:100vh;display:flex;align-items:center;justify-content:center;}</style>
+</head>
+<body class="p-6">
+<div class="w-full max-w-sm mx-auto">
+  <div class="text-center mb-10">
+    <div class="text-5xl font-black text-white tracking-tight mb-2">Byte</div>
+    <p class="text-indigo-400 text-sm">Student Assessment Platform · Beyond Education</p>
+  </div>
+  <div class="bg-white rounded-2xl p-6 shadow-2xl">
+    <p class="text-sm text-gray-500 text-center mb-5 font-semibold">Sign in to your account</p>
+    <form id="loginForm" class="space-y-4">
+      <div>
+        <label class="text-sm font-semibold text-gray-600 block mb-1.5">Email</label>
+        <input id="email" type="email" placeholder="you@byte.in" required
+          class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-indigo-400 transition-colors"/>
+      </div>
+      <div>
+        <label class="text-sm font-semibold text-gray-600 block mb-1.5">Password</label>
+        <input id="password" type="password" placeholder="••••••••" required
+          class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-indigo-400 transition-colors"/>
+      </div>
+      <div id="errorBox" class="hidden bg-red-50 border border-red-100 rounded-lg p-3">
+        <p id="errorMsg" class="text-red-600 text-sm"></p>
+      </div>
+      <button type="submit" id="submitBtn"
+        class="w-full font-bold py-3 rounded-xl text-sm text-white transition-colors mt-2"
+        style="background:#1e1b4b">
+        Sign In
+      </button>
+    </form>
+    <div class="mt-6 pt-5 border-t border-gray-100">
+      <p class="text-xs text-gray-400 font-semibold text-center mb-3">Demo credentials</p>
+      <div class="space-y-2">
+        <button onclick="fillCreds('admin@byte.in','admin123')" class="w-full text-left rounded-xl p-3 transition-all border-2 border-transparent hover:border-indigo-200" style="background:#eef2ff">
+          <p class="font-bold text-indigo-900 text-sm">Admin (Project Manager)</p>
+          <p class="text-indigo-500 text-xs">admin@byte.in · admin123</p>
+        </button>
+        <button onclick="fillCreds('priya@byte.in','staff123')" class="w-full text-left rounded-xl p-3 transition-all border-2 border-gray-100 hover:border-indigo-200">
+          <p class="font-bold text-gray-800 text-sm">Staff · Priya Devi</p>
+          <p class="text-gray-400 text-xs">Library · Grade 5A &amp; 5B</p>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function fillCreds(email, pwd) {
+  document.getElementById('email').value = email;
+  document.getElementById('password').value = pwd;
+}
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  const errBox = document.getElementById('errorBox');
+  const errMsg = document.getElementById('errorMsg');
+  errBox.classList.add('hidden');
+  btn.textContent = 'Signing in...';
+  btn.disabled = true;
+  try {
+    const data = await api('POST', '/auth/login', {
+      email: document.getElementById('email').value,
+      password: document.getElementById('password').value,
+    });
+    setAuth(data.token, data.user);
+    window.location.href = data.user.role === 'admin' ? '/admin-dashboard.html' : '/staff-dashboard.html';
+  } catch (err) {
+    errMsg.textContent = err.message;
+    errBox.classList.remove('hidden');
+    btn.textContent = 'Sign In';
+    btn.disabled = false;
+  }
+});
+
+// Auto-redirect if already logged in
+const user = getUser();
+if (user && getToken()) {
+  window.location.href = user.role === 'admin' ? '/admin-dashboard.html' : '/staff-dashboard.html';
+}
+</script>
+</body>
+</html>

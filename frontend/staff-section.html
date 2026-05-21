@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Byte — Section Detail</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <script src="/js/api.js"></script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0B1020;
+      --surface: #111827;
+      --surface2: #1A2036;
+      --surface3: #232A45;
+      --card-bg: #141929;
+      --border: rgba(255, 255, 255, 0.06);
+      --border2: rgba(255, 255, 255, 0.10);
+      --text: #F0F3FF;
+      --text2: #C8CEEA;
+      --muted: #64718F;
+      --muted2: #8B93B0;
+      --accent: #5B6EF5;
+      --accent-l: #7B8FF7;
+      --accent-dim: rgba(91, 110, 245, 0.12);
+      --green: #34D399;
+      --green-dim: rgba(52, 211, 153, 0.12);
+      --gold: #FBBF24;
+      --gold-dim: rgba(251, 191, 36, 0.12);
+      --red: #F87171;
+      --red-dim: rgba(248, 113, 113, 0.12);
+      --sidebar-w: 228px;
+      --topbar-h: 52px;
+      --r-lg: 14px;
+      --r-md: 10px;
+      --r-sm: 7px;
+      --font: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--surface3);
+      border-radius: 99px;
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: 200% 0
+      }
+
+      100% {
+        background-position: -200% 0
+      }
+    }
+
+    /* ── TOPNAV ── */
+    .topnav {
+      height: var(--topbar-h);
+      background: rgba(11, 16, 32, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+    }
+
+    .topnav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topnav-logo {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.4px;
+      color: var(--text);
+    }
+
+    .topnav-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      color: var(--accent-l);
+      background: var(--accent-dim);
+    }
+
+    .topnav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topnav-user {
+      font-size: 12.5px;
+      color: var(--muted2);
+      font-weight: 500;
+    }
+
+    .topnav-logout {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: color .15s;
+      padding: 5px 8px;
+    }
+
+    .topnav-logout:hover {
+      color: var(--text2);
+    }
+
+    /* ── SHELL ── */
+    .shell {
+      display: flex;
+      min-height: 100vh;
+      padding-top: var(--topbar-h);
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: var(--topbar-h);
+      left: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+      transition: transform .26s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 16px 14px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(91, 110, 245, 0.25);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+
+    .brand-school {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .nav-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .nav-section-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      color: var(--muted);
+      text-transform: uppercase;
+      padding: 12px 8px 5px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: var(--r-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted2);
+      cursor: pointer;
+      border: none;
+      transition: all .15s;
+      user-select: none;
+      text-decoration: none;
+      letter-spacing: -0.1px;
+    }
+
+    .nav-link:hover {
+      background: var(--surface2);
+      color: var(--text2);
+    }
+
+    .nav-link.active {
+      background: var(--accent-dim);
+      color: #97ABFF;
+      font-weight: 600;
+    }
+
+    .nav-link svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .sidebar-user {
+      border-top: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .user-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent-dim);
+      border: 1px solid rgba(91, 110, 245, 0.3);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-l);
+      flex-shrink: 0;
+    }
+
+    .user-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text2);
+      letter-spacing: -0.1px;
+    }
+
+    .user-role {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    /* ── MAIN ── */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+    }
+
+    .page-topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      min-height: 60px;
+      position: sticky;
+      top: var(--topbar-h);
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .hamburger {
+      display: none;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--r-sm);
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color .15s;
+    }
+
+    .breadcrumb a:hover {
+      color: var(--text2);
+    }
+
+    .breadcrumb-sep {
+      color: var(--muted);
+      opacity: 0.5;
+    }
+
+    .breadcrumb-current {
+      color: var(--text2);
+      font-weight: 600;
+    }
+
+    .page-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-top: 2px;
+      color: var(--text);
+    }
+
+    .page {
+      padding: 28px 28px 48px;
+      flex: 1;
+    }
+
+    /* ── BANNER ── */
+    .demo-banner {
+      background: var(--gold-dim);
+      border: 1px solid rgba(251, 191, 36, 0.18);
+      border-radius: var(--r-md);
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gold);
+      margin-bottom: 22px;
+    }
+
+    /* ── SUMMARY CARDS ── */
+    .section-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .sum-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 20px 22px 18px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .sum-card:hover {
+      border-color: var(--border2);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
+    }
+
+    .sum-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .sum-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .sum-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+
+    .sum-num {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.8px;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .sum-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    /* ── ACTIVITIES BAR ── */
+    .act-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 28px;
+    }
+
+    .act-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--card-bg);
+      border: 1px solid var(--border2);
+      border-radius: 99px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted2);
+    }
+
+    /* ── STUDENTS TABLE ── */
+    .students-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .students-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .students-count {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted2);
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 99px;
+      padding: 3px 10px;
+    }
+
+    .students-table-wrap {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+    }
+
+    .students-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .students-table th {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 11px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+    }
+
+    .students-table td {
+      padding: 14px 18px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .students-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .students-table tr:hover td {
+      background: rgba(255, 255, 255, .02);
+    }
+
+    .stu-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .stu-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-dim);
+      border: 1px solid rgba(91, 110, 245, 0.2);
+      display: grid;
+      place-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent-l);
+      flex-shrink: 0;
+    }
+
+    .stu-name {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text);
+      letter-spacing: -0.1px;
+    }
+
+    .stu-roll {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .comp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 99px;
+    }
+
+    .badge-green {
+      background: var(--green-dim);
+      color: var(--green);
+    }
+
+    .badge-gold {
+      background: var(--gold-dim);
+      color: var(--gold);
+    }
+
+    .badge-red {
+      background: var(--red-dim);
+      color: var(--red);
+    }
+
+    .assess-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--accent-dim);
+      color: var(--accent-l);
+      border: 1px solid rgba(91, 110, 245, 0.2);
+      border-radius: var(--r-sm);
+      padding: 6px 12px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all .15s;
+      font-family: var(--font);
+    }
+
+    .assess-btn:hover {
+      background: rgba(91, 110, 245, 0.2);
+      border-color: rgba(91, 110, 245, 0.4);
+    }
+
+    .prog-track {
+      height: 3px;
+      background: var(--surface3);
+      border-radius: 99px;
+      overflow: hidden;
+      width: 72px;
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    /* shimmer */
+    .shimmer-row {
+      padding: 14px 18px;
+      display: flex;
+      gap: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .shimmer-block {
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--surface2) 25%, var(--surface3) 50%, var(--surface2) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+
+    /* ── DRAWER ── */
+    .drawer-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .5);
+      z-index: 19;
+      backdrop-filter: blur(2px);
+    }
+
+    .drawer-overlay.open {
+      display: block;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:1024px) {
+      :root {
+        --sidebar-w: 56px;
+      }
+
+      .brand-name,
+      .brand-school,
+      .nav-section-label,
+      .nav-link .nav-label,
+      .user-name,
+      .user-role {
+        display: none;
+      }
+
+      .nav-link {
+        justify-content: center;
+        padding: 9px;
+      }
+
+      .sidebar-brand {
+        justify-content: center;
+        padding: 12px;
+      }
+
+      .sidebar-user {
+        justify-content: center;
+        padding: 12px;
+      }
+
+      .page-topbar {
+        padding: 0 20px;
+      }
+
+      .page {
+        padding: 20px 20px 36px;
+      }
+
+      .section-summary {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media(max-width:640px) {
+      .sidebar {
+        transform: translateX(-100%);
+        width: 228px !important;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar .brand-name,
+      .sidebar .brand-school,
+      .sidebar .nav-section-label,
+      .sidebar .nav-link .nav-label,
+      .sidebar .user-name,
+      .sidebar .user-role {
+        display: block !important;
+      }
+
+      .sidebar .nav-link {
+        justify-content: flex-start !important;
+        padding: 9px 10px !important;
+      }
+
+      .sidebar-brand {
+        justify-content: flex-start !important;
+        padding: 16px !important;
+      }
+
+      .sidebar-user {
+        justify-content: flex-start !important;
+        padding: 12px 14px !important;
+      }
+
+      .main {
+        margin-left: 0 !important;
+      }
+
+      .page-topbar {
+        padding: 0 16px;
+      }
+
+      .hamburger {
+        display: flex !important;
+      }
+
+      .page {
+        padding: 16px 14px 40px;
+      }
+
+      .section-summary {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .students-table th:nth-child(3),
+      .students-table td:nth-child(3),
+      .students-table th:nth-child(4),
+      .students-table td:nth-child(4) {
+        display: none;
+      }
+
+      .topnav-user {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="topnav">
+    <div class="topnav-brand">
+      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#97ABFF" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+      </svg>
+      <span class="topnav-logo">Byte</span>
+      <span class="topnav-badge">Staff</span>
+    </div>
+    <div class="topnav-right">
+      <span class="topnav-user" id="topNavUser"></span>
+      <button class="topnav-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="drawer-overlay" id="drawerOverlay"
+    onclick="document.getElementById('sidebar').classList.remove('open');this.classList.remove('open')"></div>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🎓</div>
+        <div>
+          <div class="brand-name">Byte</div>
+          <div class="brand-school">Sreenidhi International School</div>
+        </div>
+      </div>
+      <div class="nav-list">
+        <div class="nav-section-label">Menu</div>
+        <a href="/staff-dashboard.html" class="nav-link active">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span class="nav-label">Home</span>
+        </a>
+        <a href="/staff-assessments.html" class="nav-link">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span class="nav-label">Assessments</span>
+        </a>
+        <a href="/staff-reports.html" class="nav-link">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span class="nav-label">Reports</span>
+        </a>
+      </div>
+      <div class="sidebar-user">
+        <div class="user-avatar" id="sidebarAvatar">--</div>
+        <div>
+          <div class="user-name" id="sidebarName">Staff</div>
+          <div class="user-role">Staff</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="page-topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="hamburger"
+            onclick="document.getElementById('sidebar').classList.toggle('open');document.getElementById('drawerOverlay').classList.toggle('open')">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </div>
+          <div>
+            <div class="breadcrumb">
+              <a href="/staff-dashboard.html">Dashboard</a>
+              <span class="breadcrumb-sep">›</span>
+              <a href="#" id="bcGrade">Grade</a>
+              <span class="breadcrumb-sep">›</span>
+              <span class="breadcrumb-current" id="bcSection">Section</span>
+            </div>
+            <div class="page-title" id="pageTitle">Section</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="page">
+        <div class="demo-banner">⚡ Demo mode — using local data. Real API integration coming soon.</div>
+
+        <!-- Summary -->
+        <div class="section-summary">
+          <div class="sum-card">
+            <div class="sum-top-row">
+              <div class="sum-label">Students</div>
+              <div class="sum-icon" style="background:var(--accent-dim)">👥</div>
+            </div>
+            <div class="sum-num" id="sumStudents">—</div>
+            <div class="sum-desc">enrolled</div>
+          </div>
+          <div class="sum-card">
+            <div class="sum-top-row">
+              <div class="sum-label">Assessments</div>
+              <div class="sum-icon" style="background:var(--green-dim)">📋</div>
+            </div>
+            <div class="sum-num" id="sumAssessments">—</div>
+            <div class="sum-desc">this term</div>
+          </div>
+          <div class="sum-card">
+            <div class="sum-top-row">
+              <div class="sum-label">Compliance</div>
+              <div class="sum-icon" style="background:var(--gold-dim)">📊</div>
+            </div>
+            <div class="sum-num" id="sumCompliance">—</div>
+            <div class="sum-desc" id="sumCompDesc">—</div>
+          </div>
+          <div class="sum-card">
+            <div class="sum-top-row">
+              <div class="sum-label">Need Attention</div>
+              <div class="sum-icon" style="background:var(--red-dim)">⚠️</div>
+            </div>
+            <div class="sum-num" id="sumAttention">—</div>
+            <div class="sum-desc">students below 40%</div>
+          </div>
+        </div>
+
+        <!-- Activities -->
+        <div class="act-bar" id="actBar"></div>
+
+        <!-- Students -->
+        <div class="students-header">
+          <div class="students-title">Students</div>
+          <div class="students-count" id="stuCount">— students</div>
+        </div>
+
+        <div class="students-table-wrap">
+          <table class="students-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Compliance</th>
+                <th>Progress</th>
+                <th>Last Assessed</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="studentsBody">
+              <tr>
+                <td colspan="5">
+                  <div class="shimmer-row">
+                    <div class="shimmer-block" style="width:32px;height:32px;border-radius:50%;flex-shrink:0"></div>
+                    <div class="shimmer-block" style="width:160px;height:14px;border-radius:4px;margin-top:9px"></div>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="5">
+                  <div class="shimmer-row">
+                    <div class="shimmer-block" style="width:32px;height:32px;border-radius:50%;flex-shrink:0"></div>
+                    <div class="shimmer-block" style="width:140px;height:14px;border-radius:4px;margin-top:9px"></div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const schoolId = params.get('schoolId') || '1';
+    const gradeId = params.get('gradeId') || '1';
+    const sectionId = params.get('sectionId') || '101';
+    const gradeName = decodeURIComponent(params.get('grade') || 'Grade 3');
+    const sectionName = decodeURIComponent(params.get('section') || 'Section A');
+
+    const gradeUrl = `/staff-grade.html?schoolId=${encodeURIComponent(schoolId)}&gradeId=${encodeURIComponent(gradeId)}&grade=${encodeURIComponent(gradeName)}`;
+    document.getElementById('bcGrade').textContent = gradeName;
+    document.getElementById('bcGrade').href = gradeUrl;
+    document.getElementById('bcSection').textContent = sectionName;
+    document.getElementById('pageTitle').textContent = sectionName;
+
+    const user = typeof requireLogin !== 'undefined' ? requireLogin() : null;
+    if (user) {
+      document.getElementById('topNavUser').textContent = user.name || '';
+      document.getElementById('sidebarName').textContent = user.name || 'Staff';
+      document.getElementById('sidebarAvatar').textContent = initials(user.name || 'ST');
+    }
+
+    const DEMO_DATA = {
+      '101': {
+        activities: ['Library', 'Sports', 'Music'],
+        students: [
+          { id: 's1', name: 'Aarav Sharma', roll: '01', compliance: 88, lastAssessed: '12 May 2025', activity: 'Library' },
+          { id: 's2', name: 'Priya Reddy', roll: '02', compliance: 74, lastAssessed: '10 May 2025', activity: 'Sports' },
+          { id: 's3', name: 'Rohan Mehta', roll: '03', compliance: 91, lastAssessed: '13 May 2025', activity: 'Music' },
+          { id: 's4', name: 'Sneha Iyer', roll: '04', compliance: 65, lastAssessed: '08 May 2025', activity: 'Library' },
+          { id: 's5', name: 'Kiran Patel', roll: '05', compliance: 45, lastAssessed: '05 May 2025', activity: 'Sports' },
+          { id: 's6', name: 'Divya Nair', roll: '06', compliance: 82, lastAssessed: '11 May 2025', activity: 'Music' },
+        ]
+      },
+      '102': {
+        activities: ['Arts & Crafts', 'Dance', 'Yoga'],
+        students: [
+          { id: 's7', name: 'Ananya Verma', roll: '01', compliance: 55, lastAssessed: '11 May 2025', activity: 'Arts & Crafts' },
+          { id: 's8', name: 'Vikram Das', roll: '02', compliance: 40, lastAssessed: '07 May 2025', activity: 'Dance' },
+          { id: 's9', name: 'Meera Pillai', roll: '03', compliance: 62, lastAssessed: '09 May 2025', activity: 'Yoga' },
+          { id: 's10', name: 'Arjun Singh', roll: '04', compliance: 50, lastAssessed: '06 May 2025', activity: 'Arts & Crafts' },
+        ]
+      },
+      '103': {
+        activities: ['Coding', 'Chess'],
+        students: [
+          { id: 's11', name: 'Lakshmi Rao', roll: '01', compliance: 28, lastAssessed: '01 May 2025', activity: 'Coding' },
+          { id: 's12', name: 'Siddharth Kumar', roll: '02', compliance: 35, lastAssessed: '02 May 2025', activity: 'Chess' },
+          { id: 's13', name: 'Pooja Menon', roll: '03', compliance: 22, lastAssessed: '30 Apr 2025', activity: 'Coding' },
+        ]
+      },
+    };
+
+    const sectionData = DEMO_DATA[sectionId] || {
+      activities: ['Library'],
+      students: [{ id: 's99', name: 'Demo Student', roll: '01', compliance: 50, lastAssessed: 'Today', activity: 'Library' }]
+    };
+
+    // Activities
+    document.getElementById('actBar').innerHTML = sectionData.activities.map(a =>
+      `<div class="act-pill">📌 ${a}</div>`
+    ).join('');
+
+    // Stats
+    const students = sectionData.students;
+    const avgComp = Math.round(students.reduce((s, r) => s + r.compliance, 0) / students.length);
+    const needAttention = students.filter(s => s.compliance < 40).length;
+    const totalAssessed = students.filter(s => s.lastAssessed !== '—').length;
+
+    document.getElementById('sumStudents').textContent = students.length;
+    document.getElementById('sumAssessments').textContent = totalAssessed;
+    document.getElementById('stuCount').textContent = `${students.length} students`;
+
+    const compEl = document.getElementById('sumCompliance');
+    compEl.textContent = avgComp + '%';
+    compEl.style.color = avgComp >= 75 ? 'var(--green)' : avgComp >= 40 ? 'var(--gold)' : 'var(--red)';
+    document.getElementById('sumCompDesc').textContent = avgComp >= 75 ? 'on track' : avgComp >= 40 ? 'needs improvement' : 'urgent';
+
+    const attEl = document.getElementById('sumAttention');
+    attEl.textContent = needAttention;
+    attEl.style.color = needAttention > 0 ? 'var(--red)' : '';
+
+    // Helpers
+    function badgeClass(pct) { return pct >= 75 ? 'badge-green' : pct >= 40 ? 'badge-gold' : 'badge-red'; }
+    function badgeLabel(pct) { return pct >= 75 ? 'On Track' : pct >= 40 ? 'Attention' : 'Critical'; }
+    function getInitials(name) { return name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase(); }
+    function fillStyle(pct) { return pct >= 75 ? 'var(--green)' : pct >= 40 ? 'var(--gold)' : 'var(--red)'; }
+
+    function buildAssessUrl(stu) {
+      return `/staff-assessment.html`
+        + `?schoolId=${encodeURIComponent(schoolId)}`
+        + `&gradeId=${encodeURIComponent(gradeId)}`
+        + `&sectionId=${encodeURIComponent(sectionId)}`
+        + `&studentId=${encodeURIComponent(stu.id)}`
+        + `&activityId=${encodeURIComponent(stu.activityId || stu.id)}`
+        + `&name=${encodeURIComponent(stu.name)}`
+        + `&roll=${encodeURIComponent(stu.roll)}`
+        + `&grade=${encodeURIComponent(gradeName)}`
+        + `&section=${encodeURIComponent(sectionName)}`
+        + `&compliance=${encodeURIComponent(stu.compliance)}`
+        + `&activity=${encodeURIComponent(stu.activity)}`;
+    }
+
+    document.getElementById('studentsBody').innerHTML = students.map(stu => `
+      <tr>
+        <td>
+          <div class="stu-name-cell">
+            <div class="stu-avatar">${getInitials(stu.name)}</div>
+            <div>
+              <div class="stu-name">${stu.name}</div>
+              <div class="stu-roll">Roll No: ${stu.roll}</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <span class="comp-badge ${badgeClass(stu.compliance)}">${badgeLabel(stu.compliance)} · ${stu.compliance}%</span>
+        </td>
+        <td>
+          <div class="prog-track">
+            <div class="prog-fill" style="width:${stu.compliance}%;background:${fillStyle(stu.compliance)}"></div>
+          </div>
+        </td>
+        <td style="font-size:12px;color:var(--muted)">${stu.lastAssessed}</td>
+        <td>
+          <a class="assess-btn" href="${buildAssessUrl(stu)}">
+            <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+            </svg>
+            Assess
+          </a>
+        </td>
+      </tr>
+    `).join('');
+  </script>
+</body>
+
+</html>
