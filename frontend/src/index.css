@@ -1,0 +1,115 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom CSS variables for colors used in inline styles */
+:root {
+  --color-primary: #070235;
+  --color-secondary: #006c4a;
+  --color-error: #ba1a1a;
+  --color-surface: #f4f3f8;
+  --color-surface-variant: #e5e1e6;
+  --color-on-surface-variant: #47464f;
+  --color-outline: #787680;
+  --color-surface-container: #f1ecf2;
+  --color-surface-container-low: #f6f2f7;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+}
+
+* {
+  font-family: 'Lexend', sans-serif;
+  box-sizing: border-box;
+}
+
+body {
+  background: #f4f3f8;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Shimmer skeleton */
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #ede9f6 25%, #f4f3f8 50%, #ede9f6 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s infinite linear;
+  border-radius: 12px;
+}
+
+/* Fade up animation */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.fade-up {
+  animation: fadeUp 0.35s ease both;
+}
+
+/* Dashboard header */
+.dash-header {
+  background: linear-gradient(150deg, #070235 0%, #0e0a4a 45%, #070235 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.dash-header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 80% 60% at 90% 20%, rgba(120, 100, 255, 0.13) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 80% at 10% 90%, rgba(0, 108, 74, 0.10) 0%, transparent 60%);
+}
+
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: repeating-linear-gradient(0deg, #fff 0, #fff 1px, transparent 1px, transparent 32px),
+    repeating-linear-gradient(90deg, #fff 0, #fff 1px, transparent 1px, transparent 32px);
+}
+
+.metric-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 14px;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s;
+}
+
+/* Avatar gradients */
+.av-0 { background: linear-gradient(135deg, #070235, #3730a3); }
+.av-1 { background: linear-gradient(135deg, #006c4a, #059669); }
+.av-2 { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+.av-3 { background: linear-gradient(135deg, #b45309, #d97706); }
+.av-4 { background: linear-gradient(135deg, #be185d, #ec4899); }
+
+/* Staff dark dashboard */
+.staff-sidebar {
+  background: #111827;
+  border-right: 1px solid rgba(255,255,255,0.06);
+}
+
+.staff-card {
+  background: #141929;
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.staff-card:hover {
+  border-color: rgba(255,255,255,0.10);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.28);
+}
